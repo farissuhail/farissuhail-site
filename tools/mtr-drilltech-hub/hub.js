@@ -56,7 +56,7 @@ function homePage() {
   <div class="hub-page hub-home">
     <p class="hub-eyebrow">MTR DRILLTECH · RIG EXPLORER</p>
     <h1>Learn the rig, system by system.</h1>
-    <p class="hub-lead">${MODELS.length} rig models · ${total} equipment assemblies · 2 operation replays. Pick where to start.</p>
+    <p class="hub-lead">${MODELS.length} rig models · ${total} equipment assemblies · 3 operation replays. Pick where to start.</p>
 
     <section class="hub-block">
       <header><h2>Rigs and units</h2><p>Open a model in 3D. Orbit it, isolate a system, look inside an assembly or build it up part by part.</p></header>
@@ -72,7 +72,7 @@ function homePage() {
       <article class="hub-card">
         <h2>Live operations</h2>
         <p>Replay a scenario on the rig with readings on the equipment, the well below it and decision moments to answer.</p>
-        <div class="hub-actions"><button class="hub-btn primary" data-live="jackup">Jack-up drilling</button><button class="hub-btn" data-live="hwu">HWU workover</button></div>
+        <div class="hub-actions"><button class="hub-btn primary" data-live="jackup">Jack-up drilling</button><button class="hub-btn" data-live="hwu" data-scn="hwu">HWU sand clean-out</button><button class="hub-btn" data-live="hwu" data-scn="hwu-pa">HWU plug and abandonment</button></div>
       </article>
       <article class="hub-card">
         <h2>Walk the rig</h2>
@@ -227,7 +227,7 @@ function onClick(e) {
   const d = t.dataset;
   if (d.go) show(d.go);
   else if (d.openModel) openModel(d.openModel);
-  else if (d.live) openModel(d.live, () => window.mtrLive?.start());
+  else if (d.live) openModel(d.live, () => window.mtrLive?.start(d.scn));
   else if (d.walk) openModel(d.walk, () => window.mtrWalk?.start());
   else if (d.catModel) { H.record = null; show('catalogue', { model: d.catModel }); }
   else if (d.catSystem) { H.system = d.catSystem; render(true); }

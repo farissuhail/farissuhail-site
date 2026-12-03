@@ -3,7 +3,7 @@
  * Source: tools/mtr-drilltech-live/, copied into ./mtr-drilltech/ by
  * tools/build-mtr-drilltech.mjs.
  *
- * Both scenarios are ILLUSTRATIVE. They were written for familiarisation and
+ * All scenarios are ILLUSTRATIVE. They were written for familiarisation and
  * are not recorded well data, not any operator's data set and not an operating
  * procedure. Depths, pressures, formations and the "scenario crew" actions are
  * authored to be internally consistent; treat every number and every decision
@@ -325,6 +325,7 @@ const HWU = {
   id: 'hwu',
   kind: 'workover',
   title: 'Live workover',
+  short: 'Sand clean-out',
   name: 'Illustrative live-well sand clean-out · 2 7/8" workstring',
   note: 'Illustrative training scenario. Not recorded well data and not an operating procedure.',
   hours: 96,
@@ -481,4 +482,256 @@ const HWU = {
   channels: workoverChannels,
 };
 
-export const SCENARIOS = { jackup: JACKUP, hwu: HWU };
+/* ------------------------------------------------------------------ */
+/* Hydraulic workover unit: plug and abandonment of a depleted well    */
+/* ------------------------------------------------------------------ */
+/* The six stages, the kill methods, the two-barrier rule and what makes a
+ * permanent barrier follow the MTR HWU Level 1 trainer deck (modules 11 and
+ * 13). Depths, pressures, volumes, times, plug lengths, the number of plugs
+ * and every "programme value" are authored for this example: on a real well
+ * they come from the governing abandonment standard and the approved well
+ * programme. Engineering review item before any training credit.          */
+
+const TUBING_KG_M = 13.7;        // 3 1/2" production tubing, nominal
+const CASING7_KG_M = 38.7;       // 7" 26 lb/ft casing, nominal
+
+function abandonChannels(c, o) {
+  const type = c.op.type;
+  const n1 = noise(c.t * 11), n2 = noise(c.t * 29 + 13);
+  const fluid = c.mw, whp = o.whp ?? 0;
+  const moving = Math.abs(c.rate) > 0.01, inWell = c.bit > 5;
+  const weight = c.bit * (c.op.kgm ?? PIPE_KG_M) / 1000 * (1 - fluid / 7.85);
+  const fric = moving ? (c.rate > 0 ? -0.5 : 0.7) : 0;
+  const net = inWell ? o.net ?? weight + fric + 0.12 * n1 : 0;
+  const pumping = type === 'kill' || type === 'circ' || type === 'cement';
+  const pump = o.pump ?? (pumping ? (type === 'cement' ? 420 : 520) + 4 * n2 : 0);
+  const pumpP = o.pumpP ?? (pump ? 28 + c.bit * 0.014 + whp * 0.5 + 2 * n1 : 0);
+  const plugs = this.well.plugs, done = plugs.filter((p) => c.t >= p.tOk).length;
+  return {
+    net, whp, weight,
+    speed: Math.abs(c.rate) / 60,
+    pipeState: !inWell ? 'Out of well' : 'Pipe-heavy',
+    hpu: o.hpu ?? (moving ? 80 + Math.abs(net) * 5.5 + 4 * n2 : 14),
+    pump, pumpP, fluid, returns: o.returns ?? (pump ? pump * (1 + 0.006 * n1) : 0),
+    tank: 42 + 0.25 * noise(c.t / 5) + (o.tank ?? 0),
+    cement: o.cement ?? 0, test: o.test ?? 0,
+    stack: o.stack ?? (!inWell ? 'Open · well dead' : moving ? 'Open · pipe moving' : 'Open · pipe in slips'),
+    barriers: `${done} of ${plugs.length} tested`,
+  };
+}
+
+const TREE = 'Christmas tree on';
+const PULLING = 'Pulling the 3 1/2" completion one stroke at a time. The hole is filled from the trip tank after every stand and the volume is checked against the steel pulled.';
+
+const HWU_PA = {
+  id: 'hwu-pa',
+  kind: 'workover',
+  title: 'Live plug and abandonment',
+  short: 'Plug and abandonment',
+  jumpName: 'plug',
+  name: 'Illustrative plug and abandonment · two deep plugs and a surface plug',
+  note: 'Illustrative training scenario. Not recorded well data and not an operating procedure.',
+  hours: 0,
+  mw0: 1.12,
+  hole0: 2315,
+  holeTypes: [],
+  depthName: 'String end', holeName: 'Plugs',
+  well: {
+    xz: [0, 0], floorY: 8, seabedY: -4, seabedMD: 40, td: 2315, bottom: 2380, scale: 10,
+    kop: 1e9, build: 0, maxInc: 0,
+    block: [-52, 52], blockDepth: 60, cut: 2.1,
+    holeR: 0, stringR: 0.24, markerName: 'String end',
+    casings: [
+      { name: '13 3/8" surface casing', shoe: 620, at: -1, r: 1.75 },
+      { name: '9 5/8" casing', shoe: 1790, at: -1, r: 1.4 },
+      { name: '7" production casing', shoe: 2330, at: -1, r: 1.05 },
+    ],
+    perfs: [2262, 2288],
+    // `in` is the index of the casing the plug sits in.
+    plugs: [
+      { id: 'P1', name: 'Barrier 1', base: 2235, top: 2085, r: 0.96, in: 2 },
+      { id: 'P2', name: 'Barrier 2', base: 1950, top: 1800, r: 0.96, in: 2 },
+      { id: 'P3', name: 'Surface plug', base: 360, top: 210, r: 1.3, in: 1 },
+    ],
+  },
+  zoom(st) {
+    const [p1, p2] = this.well.plugs;
+    if (st.t < p1.tOk + 0.5) return { d: [2050, 2330], title: 'Reservoir and barrier 1', step: 50 };
+    if (st.t < p2.tOk + 0.5) return { d: [1760, 2000], title: 'Barrier 2 in the cap rock', step: 50 };
+    return { d: [150, 430], title: 'Surface plug', step: 50 };
+  },
+  subline: (st) => `Barriers ${st.barriers} · ${st.f.lith}`,
+  trends: [['whp', 'Wellhead bar', '#4aa3ff', 0, 80], ['net', 'String weight t', '#38d6a0', 0, 30], ['pumpP', 'Pump bar', '#f08a3a', 0, 120]],
+  formations: [
+    { top: 40, name: 'Unit 1', lith: 'Shallow clay', color: '#bfae8d' },
+    { top: 520, name: 'Unit 2', lith: 'Claystone', color: '#93a08a' },
+    { top: 1180, name: 'Unit 3', lith: 'Siltstone', color: '#a9a88c' },
+    { top: 1760, name: 'Unit 4', lith: 'Shale cap rock', color: '#6c7c85' },
+    { top: 2240, name: 'Unit 5', lith: 'Reservoir sandstone, depleted', color: '#f0da8e' },
+    { top: 2300, name: 'Unit 6', lith: 'Shale', color: '#66757e' },
+  ],
+  ops: [
+    // Stage 1: kill and pull
+    { h: 3, type: 'test', d: [2200, 2200], kgm: TUBING_KG_M, set: { net: 0, whp: 62, stack: TREE }, text: 'Rigged up the kill lines to the Christmas tree and pressure tested them. Shut-in tubing pressure 62 bar. Slickline has opened the sliding sleeve above the packer.' },
+    { key: 'kill', h: 5, type: 'kill', kgm: TUBING_KG_M, set: { net: 0, whp: [62, 34, 8, 0], stack: TREE }, text: 'Reverse circulating 1.12 sg kill brine: down the annulus, with oil and gas leaving by the tubing through the choke.' },
+    { h: 1, type: 'monitor', kgm: TUBING_KG_M, set: { net: 0, stack: TREE }, text: 'Pumps off. Tubing and annulus read zero. Flow check for 30 minutes: well static.' },
+    { key: 'hanger', h: 2, type: 'test', kgm: TUBING_KG_M, set: { net: 0, stack: 'Tree on · hanger plug tested', test: [0, 100, 100, 100] }, text: 'Set a plug in the tubing hanger and pressure tested it. Two barriers in place: the kill brine and the tested plug.' },
+    { h: 7, type: 'rigup', kgm: TUBING_KG_M, set: { net: 0, stack: 'Tree off · stack going on' }, text: 'Removed the Christmas tree. Installed the well-control stack and rigged up the jack on the wellhead.' },
+    { h: 4, type: 'test', kgm: TUBING_KG_M, set: { net: 0, stack: 'Tested', test: [0, 200, 200, 0] }, text: 'Function and pressure tested the stack. Recovered the hanger plug through the stack.' },
+    { h: 1.5, type: 'pull', d: [2200, 2190], kgm: TUBING_KG_M, text: 'Released the packer and pulled the tubing hanger to the work basket.' },
+    { h: 9, type: 'pull', d: [2190, 1060], kgm: TUBING_KG_M, text: PULLING },
+    { h: 0.5, type: 'pull', d: [1060, 1000], kgm: TUBING_KG_M, set: { tank: [0, 0.25, 0.6] }, text: PULLING },
+    { key: 'shutin', h: 1.5, type: 'test', kgm: TUBING_KG_M, set: { tank: 0.6, whp: [0, 4, 6], stack: 'Shut in on the annular' }, text: 'Stopped the jack, set both slips, fitted and closed the safety valve on the string and closed the annular. Shut-in pressure 6 bar with 0.6 m³ gained. Supervisor and company representative informed.' },
+    { h: 6, type: 'run', d: [1000, 2190], kgm: TUBING_KG_M, set: { tank: 0.6, whp: 6, stack: 'Annular closed · stripping' }, text: 'On the supervisor’s instruction, ran back to 2,190 m through the closed annular.' },
+    { h: 5, type: 'kill', mw: 1.15, kgm: TUBING_KG_M, set: { whp: [6, 3, 0, 0], tank: [0.6, 0.2, 0], stack: 'Circulating through the choke' }, text: 'Circulated the influx out through the choke and raised the brine to 1.15 sg.' },
+    { h: 1, type: 'monitor', kgm: TUBING_KG_M, text: 'Flow check for 30 minutes: well static. Opened the annular.' },
+    { h: 16, type: 'pull', d: [2190, 0], kgm: TUBING_KG_M, text: 'Pulled the rest of the completion and laid out the packer. Trip tank volumes correct throughout.' },
+    // Stage 2: log
+    { h: 8, type: 'log', text: 'Wireline cement bond log in the 7" casing from 2,250 m to 300 m.' },
+    // Stage 3: deep plugs
+    { key: 'plug1', h: 10, type: 'run', d: [0, 2235], text: 'Running in with the 2 7/8" workstring and a permanent bridge plug.' },
+    { h: 1.5, type: 'set', plug: ['P1', 'base'], set: { test: [0, 0, 120, 120] }, text: 'Set the permanent bridge plug at 2,235 m, in the cap rock above the perforations, and pressure tested it.' },
+    { h: 2.5, type: 'cement', d: [2235, 2232], plug: ['P1', 'pour'], set: { cement: [0, 1.6, 3.0] }, text: 'Mixed and pumped 3.0 m³ of cement and displaced it to balance: a plug from 2,235 m up to 2,085 m.' },
+    { h: 1.5, type: 'circ', d: [2232, 2030], text: 'Pulled slowly out of the cement to 2,030 m and reverse circulated the string clean.' },
+    { h: 12, type: 'wait', text: 'Waiting on cement. Surface samples checked for hardness.' },
+    { key: 'verify', h: 1.5, type: 'tag', d: [2030, 2086], set: { net: [17.0, 17.2, 12.2] }, text: 'Ran in and tagged the top of cement at 2,086 m with 5 t set down. Firm.' },
+    { h: 1, type: 'test', plug: ['P1', 'ok'], set: { test: [0, 120, 120, 120] }, text: 'Pressure tested the plug to the programme value for 15 minutes: held. Depth, weight and chart recorded. Barrier 1 tagged and tested.' },
+    { h: 9, type: 'pull', d: [2086, 0], text: 'Pulled out of the hole for the second bridge plug.' },
+    { h: 9, type: 'run', d: [0, 1950], text: 'Running in with the second permanent bridge plug.' },
+    { h: 1.5, type: 'set', plug: ['P2', 'base'], set: { test: [0, 0, 120, 120] }, text: 'Set the bridge plug at 1,950 m, opposite the shale cap rock and logged good cement, and pressure tested it.' },
+    { h: 2.5, type: 'cement', d: [1950, 1947], plug: ['P2', 'pour'], set: { cement: [0, 1.6, 3.0] }, text: 'Placed the second cement plug from 1,950 m up to 1,800 m.' },
+    { h: 1.5, type: 'circ', d: [1947, 1750], text: 'Pulled above the cement to 1,750 m and reverse circulated the string clean.' },
+    { h: 12, type: 'wait', text: 'Waiting on cement.' },
+    { h: 1.5, type: 'tag', d: [1750, 1801], set: { net: [14.3, 14.6, 9.8] }, text: 'Tagged the top of cement at 1,801 m with 5 t set down. Firm.' },
+    { h: 1, type: 'test', plug: ['P2', 'ok'], set: { test: [0, 120, 120, 120] }, text: 'Pressure tested the plug to the programme value: held and recorded. Barrier 2 tagged and tested.' },
+    { h: 8, type: 'pull', d: [1801, 0], text: 'Pulled out of the hole and laid out the cementing string.' },
+    // Stage 4: cut and pull
+    { key: 'cut', h: 3, type: 'run', d: [0, 380], text: 'Ran in with the casing cutter to 380 m. Space between the 7" and the 9 5/8" casing checked: zero pressure.' },
+    { h: 1.5, type: 'cut', text: 'Cut the 7" casing at 380 m and circulated the space behind it to brine.' },
+    { h: 2, type: 'pull', d: [380, 0], text: 'Pulled out and laid down the cutter.' },
+    { h: 6, type: 'pull', d: [380, 0], kgm: CASING7_KG_M, cut: [2, 380], text: 'Speared the 7" casing and pulled 380 m of it, joint by joint.' },
+    { h: 4, type: 'log', text: 'Wireline log of the 9 5/8" casing from 420 m to 150 m: good cement behind it across the clay.' },
+    // Stage 5: surface plug
+    { h: 2.5, type: 'run', d: [0, 360], text: 'Running in with a bridge plug for the 9 5/8" casing.' },
+    { h: 1, type: 'set', plug: ['P3', 'base'], set: { test: [0, 0, 70, 70] }, text: 'Set the bridge plug at 360 m in the 9 5/8" casing, above the cut, and pressure tested it.' },
+    { h: 2.5, type: 'cement', d: [360, 357], plug: ['P3', 'pour'], set: { cement: [0, 3.0, 5.7] }, text: 'Placed the surface cement plug from 360 m up to 210 m, across the full bore of the 9 5/8" casing.' },
+    { h: 1, type: 'circ', d: [357, 160], text: 'Pulled above the cement to 160 m and circulated the string clean.' },
+    { h: 10, type: 'wait', text: 'Waiting on cement.' },
+    { h: 1, type: 'tag', d: [160, 211], text: 'Tagged the top of cement at 211 m. Firm.' },
+    { h: 1, type: 'test', plug: ['P3', 'ok'], set: { test: [0, 70, 70, 70] }, text: 'Pressure tested the surface plug to the programme value: held and recorded. Surface plug tagged and tested.' },
+    { h: 1.5, type: 'pull', d: [211, 0], text: 'Pulled out and laid down the workstring.' },
+    // Stage 6: cap
+    { key: 'observe', h: 12, type: 'monitor', text: 'Well open to the trip tank and observed. No flow and no pressure build-up; readings recorded every hour.' },
+    { h: 10, type: 'rigup', set: { stack: 'Removed' }, text: 'Rigged down the jack and the well-control stack. Wellhead removed and the final cap fitted. Records handed to the company representative. Well abandoned. End of replay.' },
+  ],
+  // `before` names the operation that shows what the scenario crew did.
+  decisions: [
+    {
+      before: 'kill', title: 'Choosing the kill method',
+      situation: [
+        'Shut-in tubing pressure is 62 bar. The well must be dead before the Christmas tree comes off.',
+        'Slickline has opened the sliding sleeve above the packer, so the annulus and the tubing are connected.',
+        'The well programme names the method; the crew should understand why.',
+      ],
+      question: 'Which kill method fits this well?',
+      options: ['Bullheading: pump down the tubing and push the fluids back into the reservoir', 'Reverse circulation: kill brine down the annulus, oil and gas out through the tubing', 'Lubricate and bleed: pump a little, wait, bleed gas, repeat'],
+      correct: 1,
+      crew: 'Reverse circulated 1.12 sg kill brine until the tubing and annulus both read zero, then flow checked.',
+      why: 'There is a path to circulate, so circulating is preferred: the hydrocarbons stay in the tubing and away from the casing, and pressure on the casing and the reservoir stays low. Bullheading and lubricate and bleed are for wells with no such path.',
+    },
+    {
+      before: 'hanger', title: 'Taking the Christmas tree off',
+      situation: [
+        'The well is dead: zero pressure on tubing and annulus, and the flow check was static.',
+        'The tree has to come off before the well-control stack can go on.',
+        'For that time there is no pressure-control equipment on the well.',
+      ],
+      options: ['Remove the tree now; the kill brine is holding the well', 'Set and pressure test a plug in the tubing hanger first, so that two tested barriers are in place', 'Keep pumping brine slowly while the tree is lifted off'],
+      correct: 1,
+      crew: 'Set a plug in the tubing hanger and tested it, removed the tree, then installed and tested the stack before the plug was pulled.',
+      why: 'The fluid column is one barrier, and fluid can be lost to the rock. Two tested barriers are in place before surface equipment comes off, and the stack is installed and tested before a barrier is pulled.',
+    },
+    {
+      before: 'shutin', title: 'The hole is taking less fluid than the steel pulled',
+      situation: [
+        'Pulling the completion at 1,000 m in a dead well.',
+        'Over the last stands the trip tank shows 0.6 m³ less fill than the steel pulled out.',
+        'There are about a hundred joints still to pull.',
+      ],
+      options: ['Keep pulling and check again in ten stands', 'Pump some brine to top the hole up and carry on', 'Stop the jack, set both slips, fit and close the safety valve, close the annular, then record and report'],
+      correct: 2,
+      crew: 'Shut the well in with 0.6 m³ gained and 6 bar at surface, recorded both and informed the supervisor and the company representative.',
+      why: 'A hole that takes less fluid than the steel pulled out is a warning sign of an influx. If in doubt, shut in first and ask afterwards: a smaller gain means lower pressures to handle later.',
+    },
+    {
+      before: 'plug1', title: 'Where the first plug goes',
+      situation: [
+        'The bond log shows good cement behind the 7" casing from 1,800 m to 2,240 m, across the shale cap rock.',
+        'Above 1,450 m there is no cement behind the 7" casing.',
+        'The perforations are at 2,262–2,288 m.',
+      ],
+      question: 'Where should the base of the first permanent barrier be set?',
+      options: ['At 2,235 m: just above the reservoir, opposite the cap rock and good cement', 'At 1,200 m: the unit reaches it sooner', 'At 2,275 m: inside the perforated interval'],
+      correct: 0,
+      crew: 'Set a permanent bridge plug at 2,235 m and placed cement on top of it up to 2,085 m.',
+      why: 'A permanent barrier has to seal the whole cross-section: cement inside the casing, good cement behind it and rock that seals naturally around it. The well is sealed from the reservoir upward.',
+    },
+    {
+      before: 'verify', title: 'Is the plug a barrier yet?',
+      situation: [
+        'The cement was mixed and displaced as planned and has had 12 hours to set.',
+        'The surface samples are hard.',
+        'The second bridge plug is ready to run.',
+      ],
+      options: ['Yes: the volumes matched the plan, so move on', 'Tag it with weight to confirm its position and hardness, pressure test it, and record both', 'Pressure test it only; there is no need to tag'],
+      correct: 1,
+      crew: 'Tagged the top of cement at 2,086 m with 5 t set down, pressure tested the plug and recorded the results.',
+      why: 'A barrier counts only once it is proven: tagged with weight to confirm where it is and that it is hard, then pressure tested and recorded. Plug lengths and test values come from the approved well programme.',
+    },
+    {
+      before: 'cut', title: 'No cement behind the casing at the surface plug depth',
+      situation: [
+        'The surface plug is planned at 210–360 m.',
+        'The log shows no cement behind the 7" casing at that depth: the space between the 7" and the 9 5/8" casing is open.',
+        'A plug set inside the 7" casing would leave that outer space unsealed.',
+      ],
+      options: ['Set the plug inside the 7" casing anyway; the steel will hold', 'Leave the surface plug out; two deep barriers are already tested', 'Cut the 7" casing below the plug depth and remove it, so the plug seals the full cross-section'],
+      correct: 2,
+      crew: 'Cut the 7" casing at 380 m and pulled it, logged the 9 5/8" casing and set the surface plug across its full bore.',
+      why: 'A barrier must cover the full cross-section, inside the casing and behind it. Casing with poor cement behind it is cut and removed first.',
+    },
+    {
+      before: 'observe', title: 'All plugs tested. Fit the cap?',
+      situation: [
+        'Three plugs are in place, each one tagged and pressure tested.',
+        'The unit is due on the next well.',
+        'Once the cap is on, the well cannot easily be entered again.',
+      ],
+      options: ['Fit the final cap straight away', 'Observe the well for the period in the programme, record the readings, then fit the final cap', 'Rig down now and check the well on the next platform visit'],
+      correct: 1,
+      crew: 'Observed the well for 12 hours with no flow and no pressure build-up, then rigged down and fitted the final cap.',
+      why: 'Monitor, then cap. The observation period is the last check that the barriers are holding, made while the equipment to deal with a problem is still on the well.',
+    },
+  ],
+  panels: [
+    { title: 'Jack and string', rows: [['bit', 'String end depth', 'm', 0], ['speed', 'Pipe speed', 'm/min', 2], ['net', 'String weight', 't', 1], ['stroke', 'Jack stroke', 'm', 1], ['hpu', 'Hydraulic pressure', 'bar', 0]] },
+    { title: 'Well and barriers', rows: [['whp', 'Wellhead pressure', 'bar', 0], ['fluid', 'Kill brine weight', 'sg', 2], ['stack', 'Wellhead', '', 0], ['barriers', 'Permanent barriers', '', 0], ['test', 'Test pressure', 'bar', 0]] },
+    { title: 'Pumping', rows: [['pump', 'Pump rate', 'l/min', 0], ['pumpP', 'Pump pressure', 'bar', 0], ['returns', 'Returns', 'l/min', 0], ['tank', 'Trip tank', 'm³', 1], ['cement', 'Cement pumped', 'm³', 1]] },
+  ],
+  labels: [
+    { part: 'hwu-travelling-slips', name: 'Travelling slips', pri: 1, at: 'mid', side: 1, text: (s) => `${s.slips} · stroke ${f1(s.stroke)} m` },
+    { part: 'hwu-jack', name: 'Hydraulic jack', pri: 1, at: 'mid', side: -1, text: (s) => (Math.abs(s.net) < 0.05 ? 'No load' : `lift ${f1(Math.abs(s.net))} t`) },
+    { part: 'hwu-bop', name: 'Wellhead and stack', pri: 1, at: 'mid', side: 1, text: (s) => `${f0(s.whp)} bar · ${s.stack.toLowerCase()}` },
+    { part: 'hwu-hpu', name: 'Hydraulic power pack', pri: 2, text: (s) => `${f0(s.hpu)} bar` },
+    { part: 'hwu-manifold', name: 'Flow-control manifold', pri: 2, text: (s) => (s.pump ? `returns ${f0(s.returns)} l/min` : 'No circulation') },
+    { part: 'hwu-tank', name: 'Fluid tank', pri: 3, text: (s) => `${f1(s.tank)} m³ · ${f1(s.fluid * 100) / 100} sg` },
+  ],
+  kindNames: { test: 'Testing', rigup: 'Rig-up', kill: 'Killing the well', monitor: 'Observing', pull: 'Pulling out', run: 'Running in', log: 'Logging', set: 'Setting a plug', cement: 'Cementing', circ: 'Circulating', wait: 'Waiting on cement', tag: 'Tagging', cut: 'Cutting casing' },
+  kindGroup: { set: 'a', cement: 'a', kill: 'b', circ: 'b', run: 'c', pull: 'c', log: 'd', cut: 'd', test: 'e', tag: 'e', monitor: 'e', rigup: 'f', wait: 'f' },
+  legend: [['a', 'Plugs and cement'], ['b', 'Killing and circulating'], ['c', 'Running and pulling pipe'], ['d', 'Logging and cutting'], ['e', 'Testing and observing'], ['f', 'Other']],
+  footnote: FOOTNOTE,
+  channels: abandonChannels,
+};
+
+/** Every replay a model offers; the first is the default. */
+export const SCENARIO_LIST = { jackup: [JACKUP], hwu: [HWU, HWU_PA] };

@@ -165,6 +165,11 @@
 .live-row .live-play{min-width:72px;background:#00b18c;color:#04221d;font-weight:700;border-color:transparent}
 .live-row .live-play:hover{background:#19c9a3;color:#04221d}
 .live-speeds{display:flex;gap:3px}
+.live-scn{appearance:none;-webkit-appearance:none;background:#0d2f2c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2386e2c3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center/9px;border:1px solid #2c8f7c;border-radius:7px;color:#eaf4f3;font:600 12px/1 inherit;font-family:inherit;padding:7px 26px 7px 10px;min-height:32px;max-width:100%;cursor:pointer}
+.live-scn:hover{background-color:#12564e}
+.live-scn:focus-visible{outline:2px solid #86e2c3;outline-offset:1px}
+.live-scn option{background:#0b2027;color:#eaf4f3}
+.live-scn[hidden]{display:none}
 .live-row button.on,.live-subbar button.on{background:#12564e;color:#86e2c3;border-color:#2c8f7c}
 .live-row .live-play.on{background:#00b18c;color:#04221d;border-color:transparent}
 .live-clock{font:600 14px 'Poppins',sans-serif;margin-left:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -279,6 +284,9 @@
 .live-ui.narrow .live-left,.live-ui.narrow .live-right{width:min(300px,calc(100% - 44px));max-height:calc(100% - var(--live-top) - 128px);z-index:1}
 .live-ui.narrow .live-top{padding:7px 8px 8px}
 .live-ui.narrow .live-row button{padding:6px 7px;font-size:11px}
+.live-ui.narrow .live-scn{font-size:11px;padding:6px 24px 6px 8px}
+/* On a phone the picker, Play and the clock share the first row. */
+.live-ui.narrow .live-scn:not([hidden]),.live-ui.narrow .live-scn:not([hidden])+.live-play,.live-ui.narrow .live-scn:not([hidden])~.live-clock{order:-1}
 .live-ui.narrow .live-jump[data-jump=op],.live-ui.narrow .live-score{display:none}
 .live-ui.narrow .live-clock{font-size:12px;margin-left:2px}
 .live-ui.narrow .live-op{font-size:11px;margin:6px 0}

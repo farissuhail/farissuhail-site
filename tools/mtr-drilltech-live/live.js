@@ -13,7 +13,7 @@
  * moves a few instanced parts and positions DOM labels, so orbiting and Walk
  * Mode keep working. Everything it changes in the scene is put back on exit.
  */
-import { SCENARIOS, noise } from './live-scenarios.js';
+import { SCENARIO_LIST, noise } from './live-scenarios.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -32,7 +32,7 @@ const L = {
   api: null, kit: null, sc: null, active: false, t: 0, speed: 600, playing: false,
   answers: new Map(), saved: {}, card: null, sub: false, follow: false, glide: null,
   st: null, rig: null, vis: {}, s: null, tags: [], inst: [], moved: [], added: [],
-  ui: null, stage: null, last: 0, acc: 1, raf: 0, hadExpanded: false,
+  ui: null, stage: null, last: 0, acc: 1, raf: 0, hadExpanded: false, pick: {}, list: [],
 };
 
 /* ------------------------------ scenario maths ------------------------------ */
@@ -77,6 +77,20 @@ function prepare(sc) {
     op.group = sc.kindGroup[op.type] || 'f';
   }
   sc.hours = t;
+  // Markers on operations: a permanent plug's base, pour and proof; a casing
+  // that is cut and pulled; and the operation a decision comes just before.
+  const keyed = {};
+  for (const op of sc.ops) {
+    if (op.key) keyed[op.key] = op;
+    if (op.plug) {
+      const pl = sc.well.plugs.find((x) => x.id === op.plug[0]);
+      if (op.plug[1] === 'base') pl.tBase = op.t0 + op.h * 0.4;
+      else if (op.plug[1] === 'pour') { pl.t0 = op.t0; pl.t1 = op.t1; }
+      else pl.tOk = op.t1;
+    }
+    if (op.cut) Object.assign(sc.well.casings[op.cut[0]], { cutDepth: op.cut[1], cutT0: op.t0, cutT1: op.t1 });
+  }
+  for (const d of sc.decisions) if (d.before) d.at = keyed[d.before].t0;
   sc.formations.forEach((f, i) => {
     f.md0 = mdOfTvd(sc.well, f.top);
     f.md1 = mdOfTvd(sc.well, sc.formations[i + 1]?.top ?? sc.well.bottom);
@@ -98,6 +112,16 @@ function stateAt(t) {
   const pos = wellAt(sc.well, bit), f = formationAtMd(sc, Math.max(bit, sc.formations[0].md0));
   const st = sc.channels({ op, k, t, bit, hole, rate, mw: op.mwv, f, pos }, o);
   return Object.assign(st, { op, k, t, bit, hole, rate, pos, f });
+}
+
+/** Top of a plug's cement at time t: it rises from the base while it is pumped. */
+const plugTop = (p, t) => (t <= p.t0 ? p.base : t >= p.t1 ? p.top : lerp(p.base, p.top, (t - p.t0) / (p.t1 - p.t0)));
+const plugText = (p, t) => (t < p.t0 ? 'Bridge plug set' : t < p.t1 ? 'Placing cement' : t < p.tOk ? `${p.name} · setting` : `${p.name} · tested`);
+/** Depth ranges where a casing is still in the well (a cut casing is pulled from the top). */
+function casingRanges(c, st) {
+  if (!c.cutDepth || st.t < c.cutT0) return [[0, c.shoe]];
+  const top = st.t < c.cutT1 ? st.bit : 0;
+  return top > 0.5 ? [[0, top], [c.cutDepth, c.shoe]] : [[c.cutDepth, c.shoe]];
 }
 
 const clock = (t) => {
@@ -278,6 +302,10 @@ function buildSub() {
   for (const c of w.casings) {
     const mesh = tube(curveTo(c.shoe), c.r, 14, new T.MeshStandardMaterial({ color: '#c4d0d5', metalness: 0.35, roughness: 0.5, transparent: true, opacity: 0.4, side: T.DoubleSide, depthWrite: false }));
     const rec = { c, mesh, tag: null };
+    if (c.cutDepth) {
+      rec.upper = tube(curveTo(c.cutDepth), c.r, 14, mesh.material);
+      tag({ cls: 'shoe', side: 1, pos: posOf(c.cutDepth, new T.Vector3()), pri: 2, fixed: `${c.name} cut · ${num(c.cutDepth)} m`, when: (st) => st.t >= c.cutT0 });
+    }
     s.casings.push(rec);
     tag({ cls: 'shoe', side: 1, pos: posOf(c.shoe, new T.Vector3()), pri: 3, fixed: `${c.name} · ${num(c.shoe)} m`, when: () => rec.mesh.visible && rec.full });
   }
@@ -289,7 +317,19 @@ function buildSub() {
   s.bit = new T.Mesh(new T.SphereGeometry(Math.max(1.3, w.stringR * 4), 18, 12), new T.MeshBasicMaterial({ color: '#f4a03a' }));
   s.bit.renderOrder = 4; g.add(s.bit);
   s.bitPos = new T.Vector3();
-  tag({ cls: 'bit', side: 1, pos: s.bitPos, pri: 0, text: (st) => `${st.casingRun ? 'Casing shoe' : w.markerName} · ${st.f.lith} · ${num(st.bit)} m`, when: (st) => st.bit > w.seabedMD });
+  tag({ cls: 'bit', side: 1, pos: s.bitPos, pri: 0, text: (st) => `${st.casingRun ? 'Casing shoe' : st.op.cut ? 'Cut casing, lower end' : w.markerName} · ${st.f.lith} · ${num(st.bit)} m`, when: (st) => st.bit > w.seabedMD });
+
+  s.plugs = (w.plugs || []).map((p) => {
+    const cem = new T.Mesh(new T.CylinderGeometry(p.r, p.r, 1, 18), new T.MeshLambertMaterial({ color: '#b9beb9', emissive: '#b9beb9', emissiveIntensity: 0.3 }));
+    const base = new T.Mesh(new T.CylinderGeometry(p.r, p.r, 0.6, 18), new T.MeshLambertMaterial({ color: '#e0603a', emissive: '#e0603a', emissiveIntensity: 0.4 }));
+    cem.position.set(w.xz[0], 0, w.xz[1]); base.position.set(w.xz[0], yOf(p.base) - 0.3, w.xz[1]);
+    g.add(cem, base);
+    tag({
+      cls: 'shoe', side: -1, pos: new T.Vector3(w.xz[0] - p.r, yOf((p.base + p.top) / 2), w.xz[1]), pri: 1, when: (st) => st.t >= p.tBase,
+      text: (st) => (st.t < p.t0 ? `Bridge plug · ${num(p.base)} m` : st.t < p.t1 ? `Placing cement · top ${num(plugTop(p, st.t))} m` : `${p.name} · ${num(p.top)}–${num(p.base)} m · ${st.t < p.tOk ? 'cement setting' : 'tagged and tested'}`),
+    });
+    return { p, cem, base, ok: null };
+  });
 
   if (w.fill) {
     s.fill = new T.Mesh(new T.CylinderGeometry(w.fill.r, w.fill.r, 1, 16), new T.MeshLambertMaterial({ color: '#d9a441', emissive: '#d9a441', emissiveIntensity: 0.35 }));
@@ -317,7 +357,10 @@ function buildSub() {
   };
 }
 
-function setRange(mesh, k) { mesh.geometry.setDrawRange(0, Math.round(clamp(k, 0, 1) * L.s.N) * mesh.userData.radial * 6); }
+function setRange(mesh, k, from = 0) {
+  const a = Math.round(clamp(from, 0, 1) * L.s.N), b = Math.round(clamp(k, 0, 1) * L.s.N);
+  mesh.geometry.setDrawRange(a * mesh.userData.radial * 6, Math.max(0, b - a) * mesh.userData.radial * 6);
+}
 
 function wholeWellView() {
   const T = L.kit.THREE, w = L.sc.well, cam = L.kit.camera;
@@ -377,14 +420,26 @@ function syncSub(st, now) {
   if (L.kit.scene.fog) L.kit.scene.fog.density = 0.0003;
 
   const frac = (md) => (md - w.seabedMD) / (w.td - w.seabedMD);
-  st.casingRun = !!st.op.csg || ['casing', 'cement', 'wait'].includes(st.op.type);
-  s.string.visible = !st.casingRun && st.bit > w.seabedMD + 1;
+  st.casingRun = L.sc.kind === 'drilling' && (!!st.op.csg || ['casing', 'cement', 'wait'].includes(st.op.type));
+  s.string.visible = !st.casingRun && !st.op.cut && st.bit > w.seabedMD + 1;
   if (s.string.visible) setRange(s.string, frac(st.bit));
   if (s.hole) { s.hole.visible = st.hole > w.seabedMD; setRange(s.hole, frac(st.hole)); }
   for (const rec of s.casings) {
     const c = rec.c; rec.full = st.t >= c.at;
     const k = rec.full ? 1 : c.run && st.casingRun ? (st.bit - w.seabedMD) / (c.shoe - w.seabedMD) : 0;
-    rec.mesh.visible = k > 0.005; setRange(rec.mesh, k);
+    const cut = c.cutDepth && st.t >= c.cutT0;
+    rec.mesh.visible = k > 0.005; setRange(rec.mesh, k, cut ? (c.cutDepth - w.seabedMD) / (c.shoe - w.seabedMD) : 0);
+    if (rec.upper) {
+      const top = cut && st.t < c.cutT1 ? st.bit : 0;
+      rec.upper.visible = top > w.seabedMD + 1;
+      if (rec.upper.visible) setRange(rec.upper, (top - w.seabedMD) / (c.cutDepth - w.seabedMD));
+    }
+  }
+  for (const rec of s.plugs) {
+    const p = rec.p, a = yOf(plugTop(p, st.t)), b = yOf(p.base), ok = st.t >= p.tOk;
+    rec.base.visible = st.t >= p.tBase;
+    rec.cem.visible = st.t > p.t0 && a - b > 0.05; rec.cem.scale.y = Math.max(0.01, a - b); rec.cem.position.y = (a + b) / 2;
+    if (ok !== rec.ok) { rec.ok = ok; const col = ok ? '#7fd3b6' : '#b9beb9'; rec.cem.material.color.set(col); rec.cem.material.emissive.set(col); }
   }
   posOf(Math.max(st.bit, w.seabedMD), s.bitPos);
   s.bit.position.copy(s.bitPos); s.bit.visible = st.bit > w.seabedMD;
@@ -487,6 +542,7 @@ function buildUI() {
   root.innerHTML = `
     <div class="live-top">
       <div class="live-row">
+        <select class="live-scn" aria-label="Choose a replay" title="Choose a replay" hidden></select>
         <button class="live-play" type="button">Play</button>
         <div class="live-speeds" role="group" aria-label="Replay speed">${SPEEDS.map(([v, n]) => `<button type="button" data-speed="${v}">${n}</button>`).join('')}</div>
         <button class="live-jump" type="button" data-jump="op"></button>
@@ -528,6 +584,8 @@ function buildUI() {
     auxText: $('.live-aux p', root), src: $('.live-src', root), card: $('.live-card', root), rows: new Map(),
   };
 
+  ui.scn = $('.live-scn', root);
+  ui.scn.onchange = () => { const id = ui.scn.value; ui.scn.blur(); start(id); };
   ui.play.onclick = () => setPlaying(!L.playing);
   root.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -585,7 +643,10 @@ function measure() {
 function buildScenarioUI() {
   const ui = L.ui, sc = L.sc;
   ui.root.dataset.kind = sc.kind;
-  $('[data-jump="op"]', ui.root).textContent = 'Next ' + sc.legend[0][1].toLowerCase();
+  ui.scn.hidden = L.list.length < 2;
+  ui.scn.innerHTML = L.list.map((x) => `<option value="${x.id}">${esc(x.short || x.title)}</option>`).join('');
+  ui.scn.value = sc.id;
+  $('[data-jump="op"]', ui.root).textContent = 'Next ' + jumpName();
   $('[data-cam="follow"]', ui.root).textContent = 'Follow the ' + sc.well.markerName.toLowerCase();
   ui.src.textContent = sc.note;
   ui.rows.clear();
@@ -637,7 +698,7 @@ function paint(st) {
     ui.auxText.innerHTML = `<b>Well path</b>Bit ${num(st.pos.tvd)} m below the rig floor<br>${num(st.pos.dep)} m sideways<br>${num(st.pos.inc)}° from vertical`;
   } else {
     ui.head.textContent = `String end ${num(st.bit)} m`;
-    ui.sub.textContent = `${st.pipeState} · sand top ${num(st.hole)} m · ${st.f.lith}`;
+    ui.sub.textContent = sc.subline ? sc.subline(st) : `${st.pipeState} · sand top ${num(st.hole)} m · ${st.f.lith}`;
     drawSketch(st); drawTrends(st);
   }
   for (const { el, row: [key, , , dec = 0, mode] } of ui.rows.values()) {
@@ -778,40 +839,71 @@ function drawSketch(st) {
     }
     g.textAlign = 'right'; g.fillStyle = '#8aa5ad';
     for (let md = Math.ceil(d0 / step) * step; md <= d1; md += step) g.fillText(num(md), x + 30, clamp(Y(md), head + 6, H - 8));
-    const bore = zoom ? 22 : 5;
+    const bore = zoom ? 22 : 5, last = w.casings.length - 1;
+    const halfOf = (i) => bore + (last - i) * (zoom ? 9 : 4);
+    const dark = (i, r0, r1) => {
+      const a = Y(Math.max(d0, r0)), b = Y(Math.min(d1, r1)), half = halfOf(i);
+      if (b > a) { g.fillStyle = '#0d242bd0'; g.fillRect(cx - half + 1, a, half * 2 - 2, b - a); }
+    };
     w.casings.forEach((cs, i) => {
-      const half = bore + (w.casings.length - 1 - i) * (zoom ? 9 : 4), a = Y(d0), b = Y(Math.min(d1, cs.shoe));
-      if (cs.shoe < d0) return;
+      const ranges = casingRanges(cs, st), half = halfOf(i);
       g.strokeStyle = '#eef2f3'; g.lineWidth = zoom ? 2.5 : 1.3;
-      for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * half, a); g.lineTo(cx + s * half, b); g.stroke(); }
-      if (i === w.casings.length - 1) { g.fillStyle = '#0d242bd0'; g.fillRect(cx - half + 1, a, half * 2 - 2, b - a); }
+      for (const [r0, r1] of ranges) {
+        const a = Y(Math.max(d0, r0)), b = Y(Math.min(d1, r1));
+        if (b <= a) continue;
+        for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * half, a); g.lineTo(cx + s * half, b); g.stroke(); }
+        if (i === last) dark(i, r0, r1);
+      }
+      // Where the innermost casing has been pulled, the bore is the next casing out.
+      if (i === last && i > 0 && cs.cutDepth && st.t >= cs.cutT0) dark(i - 1, ranges.length > 1 ? ranges[0][1] : 0, cs.cutDepth);
     });
-    if (st.hole < w.fill.pbtd && w.fill.pbtd > d0) {
+    if (w.fill && st.hole < w.fill.pbtd && w.fill.pbtd > d0) {
       const a = Y(Math.max(d0, st.hole)), b = Y(Math.min(d1, w.fill.pbtd));
       g.fillStyle = '#d9a441'; g.fillRect(cx - bore + 1, a, bore * 2 - 2, b - a);
     }
-    if (zoom) {
+    if (zoom && w.perfs) {
       g.strokeStyle = '#ff7a45'; g.lineWidth = 1.5;
-      for (let md = w.perfs[0]; md <= w.perfs[1]; md += 3.2) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * bore, Y(md)); g.lineTo(cx + s * (bore + 13), Y(md)); g.stroke(); }
+      for (let md = Math.max(d0, w.perfs[0]); md <= Math.min(d1, w.perfs[1]); md += 3.2) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * bore, Y(md)); g.lineTo(cx + s * (bore + 13), Y(md)); g.stroke(); }
+    }
+    if (zoom && w.fill) {
       g.strokeStyle = '#eaf4f3'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(cx - bore, Y(w.fill.pbtd)); g.lineTo(cx + bore, Y(w.fill.pbtd)); g.stroke(); g.setLineDash([]);
+    }
+    const chips = [];
+    for (const p of w.plugs || []) {
+      if (st.t < p.tBase || p.base < d0 || p.top > d1) continue;
+      const half = halfOf(p.in) - 1, top = plugTop(p, st.t), yb = Y(Math.min(d1, p.base)), ya = Y(Math.max(d0, top));
+      if (yb > ya) { g.fillStyle = st.t >= p.tOk ? '#7fd3b6' : '#b9beb9'; g.fillRect(cx - half, ya, half * 2, yb - ya); }
+      g.fillStyle = '#e0603a'; g.fillRect(cx - half, yb - (zoom ? 2 : 1), half * 2, zoom ? 4 : 2);      // bridge plug
+      if (zoom) chips.push([plugText(p, st.t), st.t < p.t1 ? yb + 6 : (Y(p.top) + yb) / 2 - 7]);
     }
     if (st.bit > d0) {
       const y = Y(Math.min(st.bit, d1));
       g.strokeStyle = '#9fe3ff'; g.lineWidth = zoom ? 4 : 1.6; g.beginPath(); g.moveTo(cx, Y(d0)); g.lineTo(cx, y); g.stroke();
       g.fillStyle = '#f4a03a'; g.beginPath(); g.arc(cx, y, zoom ? 6 : 3.5, 0, 7); g.fill();
-    } else if (zoom) {
+    } else if (zoom && !chips.length) {
       g.fillStyle = '#cfe6e0'; g.textAlign = 'center'; g.fillText('string end above', cx, head + 12);
     }
+    for (const [text, y0] of chips) {
+      const tw = g.measureText(text).width + 10, yy = clamp(y0, head + 1, H - 17);
+      g.fillStyle = '#0b2027e6'; g.fillRect(cx - tw / 2, yy, tw, 15);
+      g.strokeStyle = '#ffffff40'; g.lineWidth = 1; g.strokeRect(cx - tw / 2 + 0.5, yy + 0.5, tw - 1, 14);
+      g.fillStyle = '#eaf4f3'; g.textAlign = 'center'; g.fillText(text, cx, yy + 8);
+    }
   };
-  const a = Math.round(W * 0.36);
+  const a = Math.round(W * 0.36), z = sc.zoom?.(st) || { d: [2100, 2330], title: 'Bottom of well', step: 50 };
   col(0, a, 0, w.bottom, 'Whole well', 500, false);
-  col(a + 10, W - a - 10, 2100, 2330, 'Bottom of well', 50, true);
+  // The whole-well column shows which part the detail column covers.
+  if (sc.zoom) {
+    const Y = (md) => head + md / w.bottom * (H - head - 4);
+    g.strokeStyle = '#ffffff'; g.lineWidth = 1; g.strokeRect(34.5, Math.round(Y(z.d[0])) + 0.5, a - 35, Math.max(3, Math.round(Y(z.d[1]) - Y(z.d[0]))));
+  }
+  col(a + 10, W - a - 10, z.d[0], z.d[1], z.title, z.step, true);
 }
 
 function drawTrends(st) {
   const c = fitCanvas(L.ui.aux); if (!c) return;
   const { g, w: W, h: H } = c, hrs = 12, n = 72;
-  const rows = [['whp', 'Wellhead bar', '#4aa3ff', 100, 200], ['net', 'String weight t', '#38d6a0', -10, 25], ['pumpP', 'Pump bar', '#f08a3a', 0, 260]];
+  const rows = L.sc.trends || [['whp', 'Wellhead bar', '#4aa3ff', 100, 200], ['net', 'String weight t', '#38d6a0', -10, 25], ['pumpP', 'Pump bar', '#f08a3a', 0, 260]];
   const rh = H / rows.length;
   g.font = "9px 'DM Sans',sans-serif"; g.textBaseline = 'top';
   const samples = []; for (let i = 0; i <= n; i++) { const t = st.t - hrs + hrs * i / n; samples.push(t >= 0 ? stateAt(t) : null); }
@@ -895,9 +987,11 @@ function jump(kind) {
     if (b) openDecision(b); else { L.t = L.sc.hours; L.playing = false; L.card = { summary: true }; renderCard(); }
     return;
   }
-  const g = L.sc.legend[0][0], op = L.sc.ops.find((o) => o.group === g && o.t0 > L.t + 1e-6);
-  if (op) seek(op.t0 + 1e-4, true); else toast('No later ' + L.sc.legend[0][1].toLowerCase() + ' in this replay.');
+  const g = L.sc.legend[0][0], plugs = !!L.sc.well.plugs;
+  const op = L.sc.ops.find((o) => (plugs ? o.plug?.[1] === 'base' : o.group === g) && o.t0 > L.t + 1e-6);
+  if (op) seek(op.t0 + 1e-4, true); else toast('No later ' + jumpName() + ' in this replay.');
 }
+const jumpName = () => L.sc.jumpName || L.sc.legend[0][1].toLowerCase();
 function advance(wall) {
   if (!L.playing || L.card) return;
   const t = L.t + wall * L.speed / 3600, b = barrier();
@@ -927,12 +1021,16 @@ function frame(now) {
 
 /* ------------------------------ start and stop ------------------------------ */
 
-function start() {
-  if (L.active) return true;
+/** Starts a replay; `id` picks one of the model's scenarios (default: the last one used). */
+function start(id) {
   const api = window.__mtrScene, kit = api?.walkKit;
   if (!kit) return false;
-  const sc = SCENARIOS[kit.mode];
-  if (!sc) { toast('Live operations are available on the jack-up and the hydraulic workover unit.'); return false; }
+  const list = SCENARIO_LIST[kit.mode];
+  if (!list) { toast('Live operations are available on the jack-up and the hydraulic workover unit.'); return false; }
+  if (typeof id !== 'string') id = null;
+  const sc = list.find((x) => x.id === (id || L.pick[kit.mode])) || list[0];
+  if (L.active) { if (!id || L.sc === sc) return true; stop(); }
+  L.pick[kit.mode] = sc.id; L.list = list;
   L.api = api; L.kit = kit; L.sc = prepare(sc);
   const T = kit.THREE;
   tmpM = new T.Matrix4(); tmpP = new T.Vector3(); tmpS = new T.Vector3(); tmpV = new T.Vector3();
@@ -1010,7 +1108,7 @@ window.mtrLive = {
   get state() {
     const st = L.st || {};
     return {
-      active: L.active, t: L.t, clock: L.active ? clock(L.t) : '', playing: L.playing, speed: L.speed, sub: L.sub, follow: L.follow,
+      active: L.active, scenario: L.active ? L.sc.id : null, scenarios: L.list.map((x) => x.id), t: L.t, clock: L.active ? clock(L.t) : '', playing: L.playing, speed: L.speed, sub: L.sub, follow: L.follow,
       card: L.card ? (L.card.summary ? 'summary' : L.card.d.id + (L.card.pending ? '?' : '')) : null,
       score: L.active ? score() : 0, answered: L.answers.size, op: st.op?.type, text: st.op?.text, bit: st.bit, hole: st.hole,
       values: Object.fromEntries(Object.entries(st).filter(([, v]) => typeof v === 'number' || typeof v === 'string')),
