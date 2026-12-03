@@ -27,6 +27,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyWalkMode } from './mtr-drilltech-walk/apply.mjs';
+import { applyLiveOps } from './mtr-drilltech-live/apply.mjs';
+import { applyBench } from './mtr-drilltech-bench/apply.mjs';
+import { applyMissions } from './mtr-drilltech-missions/apply.mjs';
+import { applyHub } from './mtr-drilltech-hub/apply.mjs';
 import { applyAccessGate } from './mtr-drilltech-access/apply.mjs';
 
 const SITE = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -208,8 +212,25 @@ await writeFile(path.join(TARGET, 'style.css'), css);
 // needs live in tools/mtr-drilltech-walk/ so they can also be applied on their own.
 await applyWalkMode(TARGET);
 
+// Live operations replay (illustrative jack-up drilling and HWU workover
+// scenarios with decision moments). Lives in tools/mtr-drilltech-live/ and
+// needs the scene hooks that walk mode adds, so it goes after it.
+await applyLiveOps(TARGET);
+
+// Equipment bench (tools/mtr-drilltech-bench/): the selected assembly alone on
+// a stage, with explode, build-up and section controls.
+await applyBench(TARGET);
+
+// Walk-mode missions (tools/mtr-drilltech-missions/): drills on foot with a
+// beacon, a clock and questions at the stations. Familiarisation content.
+await applyMissions(TARGET);
+
+// Explorer home and component catalogue (tools/mtr-drilltech-hub/). The home
+// page starts every other mode, so it goes last.
+await applyHub(TARGET);
+
 /* ---------------------------------------------------------------- */
-/* Account gate                                                      */
+/* Account gate                                                     */
 /* ---------------------------------------------------------------- */
 
 // Sign-in page in front of the explorer (and level2/, which carries the same

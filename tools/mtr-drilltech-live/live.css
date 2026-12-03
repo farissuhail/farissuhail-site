@@ -1,0 +1,149 @@
+/* Live operations replay (source: tools/mtr-drilltech-live/, copied by tools/build-mtr-drilltech.mjs) */
+.toolbar [data-live]{color:#7fe3c8}
+.toolbar [data-live].active{background:#12564e;color:#b6f5e1}
+/* While a replay runs, the explorer's own overlays step aside. */
+.stage.live .scene-top,.stage.live .system-chips,.stage.live #system-chips,.stage.live .navigation-hint,.stage.live .camera-presets,.stage.live .scene-compass{display:none!important}
+.stage.walking .live-ui{display:none}
+
+.live-ui{position:absolute;inset:0 0 35px 0;pointer-events:none;font-family:'DM Sans',sans-serif;color:#eaf4f3;z-index:5;--live-top:150px;--live-bottom:12px}
+.live-ui[hidden],.live-tags[hidden]{display:none}
+.live-ui.tight{--live-bottom:128px}
+.live-ui button{font:inherit;cursor:pointer}
+.live-ui button:focus-visible{outline:2px solid #e2e866;outline-offset:2px}
+.live-top,.live-left,.live-right,.live-subbar,.live-card,.live-fold{pointer-events:auto}
+.live-top,.live-left,.live-right{background:#0d2c35f2;border:1px solid #ffffff22;border-radius:11px;box-shadow:0 5px 25px #12364030}
+
+/* Clock, speeds and timeline */
+.live-top{position:absolute;top:10px;left:10px;right:10px;padding:9px 11px 9px}
+.live-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.live-row button,.live-subbar button,.live-card .foot button{background:#ffffff10;border:1px solid #ffffff1f;border-radius:7px;color:#cfe6e0;font-size:12px;padding:7px 10px;min-height:32px;white-space:nowrap}
+.live-row button:hover,.live-subbar button:hover,.live-card .foot button:hover{background:#ffffff1c;color:#fff}
+.live-row .live-play{min-width:72px;background:#00b18c;color:#04221d;font-weight:700;border-color:transparent}
+.live-row .live-play:hover{background:#19c9a3;color:#04221d}
+.live-speeds{display:flex;gap:3px}
+.live-row button.on,.live-subbar button.on{background:#12564e;color:#86e2c3;border-color:#2c8f7c}
+.live-row .live-play.on{background:#00b18c;color:#04221d;border-color:transparent}
+.live-clock{font:600 14px 'Poppins',sans-serif;margin-left:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.live-score{font-size:11px;color:#ffd9a3;border:1px solid #f4a03a66;border-radius:20px;padding:3px 9px;white-space:nowrap}
+.live-grow{flex:1}
+.live-row .live-x{min-width:32px;padding:7px 0}
+.live-op{display:flex;gap:8px;align-items:flex-start;margin:8px 0 7px;font-size:12px;line-height:1.4;min-height:17px}
+.live-op b{flex:none;font-size:10px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;background:#ffffff12;border-left:3px solid #00b18c;border-radius:3px;padding:1px 7px 1px 6px}
+.live-line{position:relative;height:34px;cursor:ew-resize;touch-action:none}
+.live-line canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:5px}
+.live-marks button{position:absolute;top:-5px;width:20px;height:20px;margin-left:-10px;padding:0;background:none;border:0}
+.live-marks button::before{content:'';position:absolute;left:4px;top:3px;border:6px solid transparent;border-top:9px solid #ffd27a;filter:drop-shadow(0 1px 1px #0008)}
+.live-marks button.ok::before{border-top-color:#5fe0a8}
+.live-marks button.bad::before{border-top-color:#ff7a6b}
+.live-marks button.skip::before{border-top-color:#9fb3ba}
+.live-cursor{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px #0b202780;pointer-events:none}
+
+/* Side panels */
+.live-left,.live-right{position:absolute;top:var(--live-top);max-height:calc(100% - var(--live-top) - var(--live-bottom));overflow:auto;scrollbar-width:thin;padding:12px}
+.live-left{left:18px;width:300px;display:flex;flex-direction:column;height:calc(100% - var(--live-top) - var(--live-bottom));max-height:760px;box-sizing:border-box}
+.live-left>*{flex:none}
+.live-right{right:18px;width:236px}
+.live-ui.hide-left .live-left,.live-ui.hide-right .live-right{display:none}
+.live-left h3{margin:0;font:600 16px/1.25 'Poppins',sans-serif}
+.live-sub{margin:2px 0 8px;font-size:11px;color:#a9c3c9}
+.live-left .live-logs{display:block;width:100%;flex:1 1 150px;min-height:150px;height:0}
+.live-aux{display:flex;gap:10px;margin-top:8px;border-top:1px solid #ffffff14;padding-top:8px}
+.live-aux canvas{width:92px;height:104px;flex:none}
+.live-aux p{margin:0;font-size:11px;line-height:1.6;color:#cfe6e0}
+.live-aux p b{display:block;color:#8aa5ad;font-weight:500}
+.live-ui[data-kind=workover] .live-aux canvas{width:100%;height:132px}
+.live-ui[data-kind=workover] .live-aux p{display:none}
+.live-src{margin:8px 0 0;font-size:10px;line-height:1.4;color:#8aa5ad;border-top:1px solid #ffffff14;padding-top:7px}
+.live-right h4{margin:11px 0 4px;font:500 11px 'DM Sans',sans-serif;color:#8aa5ad}
+.live-right h4:first-child{margin-top:0}
+.live-right p{display:grid;grid-template-columns:1fr auto 34px;gap:6px;align-items:baseline;margin:0;padding:2.5px 0;font-size:12px}
+.live-right p b{font:600 13px 'Poppins',sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.live-right p i{font-style:normal;font-size:10px;color:#8aa5ad}
+.live-legend{list-style:none;margin:0;padding:0;font-size:11px;color:#cfe6e0}
+.live-legend li{display:flex;align-items:center;gap:7px;padding:1.5px 0}
+.live-legend i{width:12px;height:8px;border-radius:2px;flex:none}
+.live-legend i.mark{width:0;height:0;border:5px solid transparent;border-top:8px solid #ffd27a;border-radius:0;margin:3px 1px -3px}
+.live-fold{position:absolute;top:50%;width:16px;height:56px;margin-top:-28px;padding:0;background:#0d2c35f2;border:1px solid #ffffff22;color:#cfe6e0;font-size:14px;line-height:1}
+.live-fold[data-fold=left]{left:0;border-left:0;border-radius:0 8px 8px 0}
+.live-fold[data-fold=right]{right:0;border-right:0;border-radius:8px 0 0 8px}
+.live-ui.hide-left .live-fold[data-fold=left],.live-ui.hide-right .live-fold[data-fold=right]{transform:scaleX(-1)}
+
+/* Well view controls (shown with the toolbar's Subsurface view) */
+.live-subbar{position:absolute;top:var(--live-top);left:330px;right:266px;display:none;gap:6px;align-items:center;flex-wrap:wrap}
+.live-ui.sub .live-subbar{display:flex}
+.live-ui.hide-left .live-subbar{left:22px}
+.live-ui.hide-right .live-subbar{right:22px}
+.live-subbar button{background:#0d2c35f2;font-weight:600}
+.live-subbar span{background:#0d2c35e6;border:1px solid #ffffff1f;border-radius:7px;padding:7px 10px;font-size:11px;color:#cfe6e0}
+
+/* Readings pinned to the equipment */
+.live-tags{position:absolute;inset:0 0 35px 0;pointer-events:none;z-index:3;overflow:hidden;font-family:'DM Sans',sans-serif}
+.live-tag{position:absolute;left:0;top:0;will-change:transform}
+.live-tag[hidden]{display:none}
+.live-tag>i{position:absolute;left:-4.5px;top:-4.5px;width:9px;height:9px;border-radius:50%;background:#3d8fd1;border:1.5px solid #fff;box-sizing:border-box}
+.live-tag{--ld:24px}
+.live-tag>div{position:absolute;left:0;top:calc(-1*var(--ld));transform:translate(-50%,-100%);white-space:nowrap;background:#0d2c35f0;border:1px solid #ffffff26;border-left:2px solid #00b18c;border-radius:7px;padding:4px 9px 5px;color:#eaf4f3}
+.live-tag small{display:block;font-size:9.5px;line-height:1.2;color:#9fb9c0}
+.live-tag small:empty{display:none}
+.live-tag b{font:600 12px/1.3 'Poppins',sans-serif;font-variant-numeric:tabular-nums}
+.live-tag::before{content:'';position:absolute;left:0;top:calc(-1*var(--ld));width:1px;height:var(--ld);background:#ffffffb8}
+.live-tag[data-side=d]>div{top:var(--ld);transform:translate(-50%,0)}
+.live-tag[data-side=d]::before{top:0}
+.live-tag[data-side=r]>div{left:var(--ld);top:0;transform:translateY(-50%)}
+.live-tag[data-side=r]::before{left:0;top:0;width:var(--ld);height:1px}
+.live-tag[data-side=l]>div{left:auto;right:var(--ld);top:0;transform:translateY(-50%)}
+.live-tag[data-side=l]::before{left:calc(-1*var(--ld));top:0;width:var(--ld);height:1px}
+.live-tag.plain>i,.live-tag.plain::before{display:none}
+.live-tag.plain>div{left:0;right:auto;top:0;transform:translateY(-50%);background:#0b2027d9;border-left-width:1px;border-radius:3px;padding:1px 6px 2px}
+.live-tag.plain[data-side=q]>div{left:auto;right:4px}
+.live-tag.plain b{font:500 11px/1.3 'DM Sans',sans-serif}
+.live-tag.shoe>div{padding:2px 7px 3px;border-left-color:#eef2f3}
+.live-tag.shoe b{font-weight:500;font-size:11px}
+.live-tag.bit>i{background:#f4a03a}
+.live-tag.bit>div{background:#f4a03a;border-color:#f4a03a;color:#1b1205;padding:3px 9px 4px}
+
+/* Decision moments */
+.live-card{position:absolute;left:50%;top:calc(var(--live-top) + 4px);transform:translateX(-50%);width:min(560px,calc(100% - 24px));max-height:calc(100% - var(--live-top) - 16px);overflow:auto;background:#0d2c35fa;border:1px solid #f4a03a88;border-radius:13px;padding:16px 18px 14px;box-shadow:0 18px 60px #04161ba0;z-index:2;box-sizing:border-box}
+.live-card[hidden]{display:none}
+.live-card .k{margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#ffd9a3}
+.live-card h3{margin:4px 0 10px;font:600 18px/1.25 'Poppins',sans-serif}
+.live-card .h{margin:10px 0 3px;font-size:11px;color:#8aa5ad;text-transform:uppercase;letter-spacing:.05em}
+.live-card ul{margin:0;padding-left:18px;font-size:13px;line-height:1.5}
+.live-card p{margin:0;font-size:13px;line-height:1.5}
+.live-card .q{margin:12px 0 7px;font-weight:650}
+.live-card .opts{display:grid;gap:6px}
+.live-card .opts button{display:flex;gap:10px;align-items:flex-start;text-align:left;background:#ffffff0c;border:1px solid #ffffff22;border-radius:9px;color:#eaf4f3;padding:9px 11px;font-size:13px;line-height:1.4}
+.live-card .opts button:hover:not(:disabled){background:#12564e;border-color:#2c8f7c}
+.live-card .opts button b{flex:none;width:22px;height:22px;border-radius:50%;background:#ffffff18;display:grid;place-items:center;font-size:11px}
+.live-card .opts button:disabled{cursor:default;color:#a9c3c9}
+.live-card .opts button.right{border-color:#5fe0a8;background:#0f4a3c;color:#eaf4f3}
+.live-card .opts button.mine:not(.right){border-color:#ff7a6b;background:#4a1f1c;color:#eaf4f3}
+.live-card .verdict{margin-top:10px;font-weight:650}
+.live-card .verdict.ok{color:#7ff0bd}
+.live-card .verdict.bad{color:#ffb3a8}
+.live-card .foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.live-card .foot .go{background:#00b18c;color:#04221d;font-weight:700;border-color:transparent;padding:8px 18px}
+.live-card small{display:block;margin-top:10px;font-size:10px;line-height:1.4;color:#8aa5ad}
+.live-card .sum{list-style:none;padding:0}
+.live-card .sum li{display:grid;grid-template-columns:34px 1fr auto;gap:8px;padding:5px 0;border-top:1px solid #ffffff12;font-size:12.5px}
+.live-card .sum i{font-style:normal;font-size:11px}
+.live-card .sum .ok i{color:#7ff0bd}
+.live-card .sum .bad i{color:#ffb3a8}
+.live-card .sum .skip i{color:#9fb3ba}
+
+/* Phones and narrow panes: the panels open over the scene from the edge tabs. */
+.live-ui.narrow .live-left,.live-ui.narrow .live-right{width:min(300px,calc(100% - 44px));max-height:calc(100% - var(--live-top) - 128px);z-index:1}
+.live-ui.narrow .live-top{padding:7px 8px 8px}
+.live-ui.narrow .live-row button{padding:6px 7px;font-size:11px}
+.live-ui.narrow .live-jump[data-jump=op],.live-ui.narrow .live-score{display:none}
+.live-ui.narrow .live-clock{font-size:12px;margin-left:2px}
+.live-ui.narrow .live-op{font-size:11px;margin:6px 0}
+.live-ui.narrow .live-subbar{left:22px;right:22px}
+.live-ui.narrow .live-subbar span{display:none}
+.live-ui.narrow .live-left{height:calc(100% - var(--live-top) - 128px)}
+
+/* A short stage (a phone held sideways): the decision card takes the whole
+   height, over the replay bar, since the replay is paused while it is open. */
+.live-ui.short .live-card{top:6px;max-height:calc(100% - 12px);padding:12px 14px 10px}
+.live-ui.short .live-card h3{font-size:16px;margin-bottom:6px}
+.live-ui.short .live-left,.live-ui.short .live-right{height:auto;max-height:calc(100% - var(--live-top) - 8px);z-index:1}
