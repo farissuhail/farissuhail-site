@@ -30,10 +30,11 @@ const hud = document.createElement('div');
 hud.className = 'crew-hud';
 hud.hidden = true;
 hud.innerHTML = `
-  <div class="walk-status"><span class="walk-badge">WALK MODE</span><span id="walk-where">—</span></div>
+  <div class="walk-status"><span class="walk-badge">WALK MODE</span><span id="walk-where">-</span></div>
+  <button type="button" class="walk-brief-open" data-walk="brief" aria-haspopup="dialog">Crew brief</button>
   <div class="walk-map-wrap"><canvas id="walk-map" width="360" height="360" aria-hidden="true"></canvas><span class="walk-map-n">N</span></div>
   <div class="walk-cross" aria-hidden="true"></div>
-  <div class="walk-prompt" id="walk-prompt" hidden></div>
+  <div class="walk-prompt" id="walk-prompt" hidden><kbd>E</kbd> Inspect <b></b></div>
   <div class="walk-msg" id="walk-msg" role="status" aria-live="polite" hidden></div>
   <div class="walk-stick" id="walk-stick" aria-hidden="true"><i></i></div>
   <div class="walk-pad">
@@ -48,7 +49,7 @@ hud.innerHTML = `
       <span>Click + mouse look</span>
     </div>
     <div class="walk-btns">
-      <button type="button" data-walk="inspect" title="Inspect the nearest assembly (E)">Inspect<kbd>E</kbd></button>
+      <button type="button" data-walk="inspect" title="Inspect the assembly under the crosshair (E)">Inspect<kbd>E</kbd></button>
       <button type="button" data-walk="view" title="Switch chase / first-person camera (V)">View<kbd>V</kbd></button>
       <button type="button" data-walk="up" title="Move to the level above (Page Up)">Level &#9650;</button>
       <button type="button" data-walk="down" title="Move to the level below (Page Down)">Level &#9660;</button>
@@ -58,8 +59,14 @@ hud.innerHTML = `
   </div>`;
 stage.appendChild(hud);
 
-// The stage is squeezed by the side panels, so lay out by its own width.
-new ResizeObserver(() => hud.classList.toggle('narrow', stage.clientWidth < 640)).observe(stage);
+// The stage is squeezed by the side panels, so lay out by its own size. The
+// stage's left edge is published for walk.css, which parks the Inspector over
+// the navigator column on a phone held sideways.
+new ResizeObserver(() => {
+  hud.classList.toggle('narrow', stage.clientWidth < 640);
+  hud.classList.toggle('short', stage.clientHeight < 420);
+  stage.parentElement?.style?.setProperty?.('--walk-stage-left', Math.round(stage.offsetLeft || 0) + 'px');
+}).observe(stage);
 
 const mapCanvas = hud.querySelector('#walk-map');
 const mapCtx = mapCanvas.getContext('2d');
@@ -84,8 +91,91 @@ function say(text, ms = 2600) {
 let api = null;   // scene API returned by createScene
 let kit = null;   // { THREE, scene, camera, controls, renderer, renderables, parts, components, mode, onSelect, setFrameHook }
 let W = null;     // live walk session, null when not walking
+const briefProgress = new Set();
+let briefTarget = null;
+const briefButton = hud.querySelector('[data-walk="brief"]');
+const briefStops = {
+  jackup: [
+    ['pipe-rack', 'Deck Foreman', 'Where is the tubular storage area relative to the deck crane?', 'Communication'],
+    ['crane', 'Crane Operator', 'From deck level, which parts of the pipe rack are obscured by equipment?', 'Situational Awareness'],
+    ['lifeboats', 'Safety Officer', 'Which visible landmarks would help a new crew member describe this location?', 'Communication'],
+  ],
+  land: [
+    ['pipe-rack', 'Floorman', 'Trace the storage rack and the incline towards the drill floor with your eye.', 'Situational Awareness'],
+    ['mud-pumps', 'Assistant Driller', 'Which nearby landmarks distinguish the pumps from the tanks?', 'Communication'],
+    ['generators', 'Electrician', 'Which features help you recognise the power generation area from ground level?', 'Situational Awareness'],
+  ],
+  hwu: [
+    ['hwu-access', 'Safety Officer', 'Identify the access stairs and the platform they connect to.', 'Situational Awareness'],
+    ['hwu-hpu', 'Mechanic', 'Which visible features distinguish the power pack from the control consoles?', 'Communication'],
+    ['hwu-workbasket', 'Safety Officer', 'Which parts of this illustrative unit can you see from beside the workbasket?', 'Situational Awareness'],
+  ],
+};
+
+function availableStops() {
+  return (briefStops[kit.mode] || []).filter(([id]) => kit.parts.has(id));
+}
+
+function updateBriefLabel() {
+  const stops = availableStops();
+  briefButton.hidden = !stops.length;
+  const target = W.boxes.find(b => b.id === briefTarget);
+  briefButton.textContent = target ? 'Find: ' + target.name : 'Crew brief';
+  briefButton.title = (target ? 'Open crew brief for ' + target.name : 'Choose a familiarisation stop') + ' (G)';
+}
+
+function openBrief() {
+  const dialog = $('#dialog'), body = $('#dialog-body');
+  const stops = availableStops();
+  if (document.pointerLockElement === kit.renderer.domElement) document.exitPointerLock();
+  W.keys.clear();
+  $('#dialog-title').textContent = 'Crew familiarisation';
+  body.replaceChildren();
+  const introduction = document.createElement('p');
+  introduction.textContent = `Visit an eye-level viewpoint, then inspect the equipment under the crosshair. ${briefProgress.size} of ${stops.length} assemblies inspected on this model.`;
+  body.append(introduction);
+  for (const [id, role, question, topic] of stops) {
+    const section = document.createElement('section');
+    section.className = 'walk-brief-stop';
+    const heading = document.createElement('h3');
+    heading.textContent = W.boxes.find(b => b.id === id)?.name || id;
+    const note = document.createElement('small');
+    note.textContent = [role, topic, briefProgress.has(id) ? 'Inspected' : ''].filter(Boolean).join(' · ');
+    const task = document.createElement('p');
+    task.textContent = question;
+    const travel = document.createElement('button');
+    travel.type = 'button';
+    travel.className = 'walk-visit';
+    travel.textContent = 'Visit viewpoint';
+    travel.setAttribute('aria-label', 'Visit viewpoint for ' + heading.textContent);
+    travel.onclick = () => {
+      if (!W) return;
+      dialog.close();
+      if (!shown(kit.parts.get(id))) { say('Show this assembly in the explorer before visiting it.'); return; }
+      const spot = findBriefViewpoint(id);
+      if (!spot) { say('No standing viewpoint found for this assembly.'); return; }
+      place(spot, spot.yaw);
+      W.firstPerson = true;
+      W.camPitch = spot.pitch;
+      briefTarget = id;
+      updateBriefLabel();
+      say(question, 6000);
+    };
+    section.append(heading, note, task, travel);
+    body.append(section);
+  }
+  const link = document.createElement('a');
+  link.href = 'https://www.mtr.com.my/services/';
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = 'MTR manpower and safety services';
+  body.append(link);
+  dialog.showModal();
+}
 
 function bind(sceneApi) {
+  briefProgress.clear();
+  briefTarget = null;
   api = sceneApi;
   kit = sceneApi.walkKit;
 }
@@ -381,7 +471,7 @@ const cellKey = (ix, iz) => (ix + 2048) * 4096 + (iz + 2048);
  * a ray can actually reach.
  */
 function buildCollider() {
-  const THREE = kit.THREE, grid = new Map(), usable = new Map();
+  const THREE = kit.THREE, grid = new Map(), usable = new Map(), membersById = new Map();
   const ok = (g) => {
     if (!usable.has(g)) {
       const a = g.attributes.position?.array;
@@ -398,6 +488,9 @@ function buildCollider() {
     const c = bs.center.clone().applyMatrix4(matrix), r = bs.radius * matrix.getMaxScaleOnAxis();
     if (!(r > 0) || !Number.isFinite(c.x + c.y + c.z)) return;
     const e = { obj, matrix, c, r, stamp: 0 }, pad = r + CELL * 0.5;
+    const id = obj.userData.componentId;
+    if (!membersById.has(id)) membersById.set(id, []);
+    membersById.get(id).push(e);
     for (let ix = Math.floor((c.x - pad) / CELL); ix <= Math.floor((c.x + pad) / CELL); ix++) {
       for (let iz = Math.floor((c.z - pad) / CELL); iz <= Math.floor((c.z + pad) / CELL); iz++) {
         const k = cellKey(ix, iz); let cell = grid.get(k); if (!cell) grid.set(k, cell = []); cell.push(e);
@@ -412,7 +505,7 @@ function buildCollider() {
       for (let i = 0; i < o.count; i++) { const m = new THREE.Matrix4(); o.getMatrixAt(i, m); m.premultiply(o.matrixWorld); add(o, m); }
     } else add(o, o.matrixWorld.clone());
   }
-  return { grid, count, stamp: 0, proxy: new THREE.Mesh(), twoSided: new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }) };
+  return { grid, membersById, count, stamp: 0, proxy: new THREE.Mesh(), twoSided: new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }) };
 }
 
 /** `both` also reports faces seen from behind, flagged `back`, so a caller can tell it is inside a solid. */
@@ -579,6 +672,73 @@ function place(spot, lookYaw) {
   W.camDist = 5.2;
 }
 
+// A briefing stop must show a real, selectable surface from a standing position.
+// Sample actual mesh members so a large assembly's empty bounding-box centre
+// cannot become the viewpoint for a pipe rack or an outboard lifeboat.
+function findBriefViewpoint(id) {
+  const THREE = kit.THREE;
+  const box = W.boxById.get(id)?.box;
+  if (!box) return null;
+  const middle = box.getCenter(new THREE.Vector3());
+  const byDistance = (W.collider.membersById.get(id) || []).filter(entry => shown(entry.obj))
+    .sort((a, b) => a.c.distanceToSquared(W.pos) - b.c.distanceToSquared(W.pos));
+  const points = [middle, ...byDistance.filter((_, i) => i % Math.max(1, Math.floor(byDistance.length / 16)) === 0).slice(0, 16).map(entry => entry.c)];
+  const eye = new THREE.Vector3(), direction = new THREE.Vector3(), ray = new THREE.Vector3();
+  // Every standing position that passes is scored, and the most readable one
+  // wins: a stop is for recognising the assembly, so a view with its nose
+  // against one flat surface loses to one that shows shape and surroundings.
+  let best = null;
+  for (const target of points) {
+    for (const radius of [4.5, 3.5, 2.5]) {
+      for (let i = 0; i < 12; i++) {
+        const angle = i * Math.PI / 6;
+        const x = target.x + radius * Math.cos(angle), z = target.z + radius * Math.sin(angle);
+        for (const y of levelsAt(x, z)) {
+          if (Math.abs(target.y - (y + EYE)) > 3.8) continue;
+          eye.set(x, y + EYE, z);
+          direction.subVectors(target, eye).normalize();
+          const hit = cast(eye, direction, 5);
+          if (hit?.object.userData.componentId !== id) continue;
+          const footing = cast(W.tmpA.set(x, y + 0.2, z), W.down, 0.5);
+          if (footing?.object.userData.componentId === id) continue;
+          if ([[RADIUS, 0], [-RADIUS, 0], [0, RADIUS], [0, -RADIUS]].some(([dx, dz]) => blocked(x, y, z, dx, dz))) continue;
+          const yaw = Math.atan2(direction.x, direction.z), pitch = Math.asin(direction.y);
+          // Standing beside an assembly reads better than standing inside its footprint.
+          const beside = x < box.min.x || x > box.max.x || z < box.min.z || z > box.max.z;
+          const score = briefViewScore(eye, yaw, pitch, id, ray) + Math.min(hit.distance, 4.5) * 0.12 + (beside ? 0.6 : 0);
+          if (!best || score > best.score) best = { x, y, z, yaw, pitch, score };
+        }
+      }
+    }
+  }
+  return best;
+}
+
+/**
+ * How readable a briefing view is, from a fan of rays across the field of view:
+ * the assembly should fill a good part of the frame at varied depths (shape,
+ * not one flat face), with open space around it and no other part in the face.
+ */
+function briefViewScore(eye, yaw, pitch, id, ray) {
+  let rays = 0, onTarget = 0, open = 0, inFace = 0, sum = 0, squares = 0;
+  for (let v = -2; v <= 2; v++) {
+    for (let h = -3; h <= 3; h++) {
+      const a = yaw + h * 0.15, p = pitch + v * 0.13, cp = Math.cos(p);
+      ray.set(Math.sin(a) * cp, Math.sin(p), Math.cos(a) * cp);
+      const hit = cast(eye, ray, 40);
+      rays++;
+      if (!hit) open++;
+      else if (hit.object.userData.componentId === id) { onTarget++; sum += hit.distance; squares += hit.distance * hit.distance; }
+      else if (hit.distance < 2.5) inFace++;
+      else if (hit.distance > 12) open++;
+    }
+  }
+  const mean = onTarget ? sum / onTarget : 0;
+  const spread = onTarget ? Math.sqrt(Math.max(0, squares / onTarget - mean * mean)) : 0;
+  return Math.min(onTarget / rays, 0.6) * 2 + Math.min(spread, 4) * 0.35 + (open / rays) * 0.6
+    - (inFace / rays) * 1.5 - Math.abs(pitch) * 0.8;
+}
+
 /* ------------------------------------------------------------------ */
 /* Start / stop                                                        */
 /* ------------------------------------------------------------------ */
@@ -616,6 +776,8 @@ function start() {
     W.boxes.push({ id, box: b, area: s.x * s.z, diag: s.length(), name: kit.components.find((c) => c.id === id)?.name || id });
   }
   W.boxes.sort((a, b) => b.area - a.area);
+  W.boxById = new Map(W.boxes.map(b => [b.id, b]));
+  updateBriefLabel();
 
   kit.scene.add(W.worker.root);
   // Swap in the realistic crew member once its files arrive.
@@ -642,6 +804,7 @@ function start() {
 
 function stop() {
   if (!W) return;
+  if ($('#dialog')?.open && $('#dialog-body .walk-brief-stop')) $('#dialog').close();
   const { camera, controls, renderer } = kit;
   kit.setFrameHook(null);
   kit.scene.remove(W.worker.root);
@@ -741,14 +904,20 @@ function update(_time, fixedDt) {
     camera.position.set(p.x, p.y + EYE, p.z);
     camera.lookAt(p.x + look.x, p.y + EYE + look.y, p.z + look.z);
   } else {
-    const px = p.x + cy * 0.45, py = p.y + 1.55, pz = p.z - sy * 0.45; // over the shoulder
+    // Retract the shoulder offset too when the crew member hugs a bulkhead.
+    const py = p.y + 1.55;
+    W.tmpA.set(p.x, py, p.z); W.tmpB.set(cy, 0, -sy);
+    const sideHit = cast(W.tmpA, W.tmpB, 0.62);
+    const shoulder = sideHit ? Math.min(0.45, Math.max(0, sideHit.distance - 0.16)) : 0.45;
+    const px = p.x + cy * shoulder, pz = p.z - sy * shoulder;
     let want = 5.2;
     W.tmpA.set(px, py, pz); W.tmpB.copy(look).multiplyScalar(-1);
     const hit = cast(W.tmpA, W.tmpB, want + 0.3);
-    if (hit) want = Math.max(0.7, hit.distance - 0.3);
+    if (hit) want = Math.max(0, hit.distance - 0.3);
     W.camDist = want < W.camDist ? want : W.camDist + (want - W.camDist) * Math.min(1, dt * 5);
     camera.position.set(px - look.x * W.camDist, py - look.y * W.camDist, pz - look.z * W.camDist);
     camera.lookAt(px + look.x * 8, py + look.y * 8, pz + look.z * 8);
+    w.root.visible = W.camDist > 0.8;
   }
   kit.controls.target.set(p.x, p.y + 1.2, p.z);
 
@@ -760,17 +929,23 @@ function update(_time, fixedDt) {
 /* ------------------------------------------------------------------ */
 
 function findNear() {
-  const probe = W.tmpA.set(W.pos.x, W.pos.y + 1, W.pos.z);
-  let best = null;
-  for (const b of W.boxes) {
-    if (!shown(kit.parts.get(b.id))) continue;
-    if (b.area > 1200 || b.box.distanceToPoint(probe) > 2.6) continue; // hull-sized parts are everywhere
-    if (!best || b.diag < best.diag) best = b;
+  const camera = kit.camera;
+  const direction = camera.getWorldDirection(W.tmpB);
+  const hit = cast(camera.position, direction, 11);
+  const eye = W.tmpA.copy(W.pos); eye.y += EYE;
+  let target = null;
+  if (hit && eye.distanceTo(hit.point) <= 5) {
+    // A shoulder camera can see around a corner. Verify the crew member can too.
+    const fromEye = W.tmpC.subVectors(hit.point, eye);
+    const distance = fromEye.length();
+    const occluder = distance > 0.1 ? cast(eye, fromEye.normalize(), distance - 0.06) : null;
+    const id = hit.object.userData.componentId;
+    if (!occluder || occluder.object.userData.componentId === id) target = W.boxById.get(id);
   }
-  W.near = best;
-  promptEl.hidden = !best;
-  if (best) promptEl.innerHTML = `<kbd>E</kbd> Inspect <b></b>`, promptEl.querySelector('b').textContent = best.name;
-  whereEl.textContent = `${best ? best.name + ' · ' : ''}Elev ${W.pos.y >= 0 ? '+' : ''}${W.pos.y.toFixed(1)} m`;
+  W.near = target || null;
+  promptEl.hidden = !target;
+  if (target) promptEl.querySelector('b').textContent = target.name;
+  whereEl.textContent = `Elev ${W.pos.y >= 0 ? '+' : ''}${W.pos.y.toFixed(1)} m`;
 }
 
 function drawMap() {
@@ -790,6 +965,14 @@ function drawMap() {
     c.strokeStyle = picked ? '#eafff7' : here ? '#ffe2b5' : '#0b202755';
     c.lineWidth = picked || here ? 3 : 1.5;
     c.fillRect(x, y, w, h); c.strokeRect(x, y, w, h);
+  }
+  const goal = W.boxById.get(briefTarget);
+  if (goal && shown(kit.parts.get(goal.id))) {
+    const centre = goal.box.getCenter(W.tmpA);
+    const dx = (centre.x - p.x) * scale, dz = (centre.z - p.z) * scale;
+    const factor = Math.min(1, (R - 16) / Math.max(1, Math.hypot(dx, dz)));
+    c.beginPath(); c.arc(R + dx * factor, R + dz * factor, 9, 0, Math.PI * 2);
+    c.fillStyle = '#ffd362'; c.fill(); c.strokeStyle = '#163337'; c.lineWidth = 4; c.stroke();
   }
   // View cone and position marker.
   const ang = -W.camYaw - Math.PI / 2;
@@ -837,8 +1020,14 @@ function goToSelected() {
 }
 
 function inspect() {
-  if (!W.near) { say('Walk up to an assembly to inspect it.'); return; }
+  findNear();
+  if (!W.near) { say('Move closer and aim the crosshair at a visible assembly.'); return; }
   kit.onSelect(W.near.id, false);
+  if (availableStops().some(([id]) => id === W.near.id)) {
+    briefProgress.add(W.near.id);
+    if (briefTarget === W.near.id) briefTarget = null;
+    updateBriefLabel();
+  }
 }
 
 function act(name) {
@@ -849,6 +1038,7 @@ function act(name) {
   else if (name === 'down') changeLevel(-1);
   else if (name === 'goto') goToSelected();
   else if (name === 'inspect') inspect();
+  else if (name === 'brief') openBrief();
   else if (name === 'jump') W.jumpQueued = true;
   else if (name === 'run') { W.runLatch = !W.runLatch; hud.querySelector('[data-walk="run"]').classList.toggle('on', W.runLatch); }
 }
@@ -868,8 +1058,11 @@ function typing() {
 }
 
 addEventListener('keydown', (e) => {
-  if (typing() || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (typing() || e.ctrlKey || e.metaKey || e.altKey || e.key === 'Tab') return;
+  if ((e.key === 'Enter' || e.key === ' ') && document.activeElement?.closest('button,a[href]')) return;
   const key = e.key.toLowerCase();
+  // Another layer (missions) may claim a key while walking by returning true.
+  if (W && window.mtrWalk.onKey?.(e, key)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
   if (!W) {
     if (key === 'p' && kit && $('#fleet-view')?.hidden !== false) { e.preventDefault(); e.stopImmediatePropagation(); start(); }
     return;
@@ -881,6 +1074,7 @@ addEventListener('keydown', (e) => {
   if (key === 'escape' || key === 'p') stop();
   else if (key === ' ') W.jumpQueued = true;
   else if (key === 'v') act('view');
+  else if (key === 'g') act('brief');
   else if (key === 'e') act('inspect');
   else if (key === 't') act('goto');
   else if (key === 'pageup') act('up');
@@ -944,5 +1138,8 @@ window.mtrWalk = {
   key(name, down = true) { if (W) down ? W.keys.add(name) : W.keys.delete(name); },
   look(yaw, pitch = W?.camPitch) { if (W) { W.camYaw = yaw; W.camPitch = pitch; } },
   get active() { return !!W; },
+  // For the missions layer: where a crew member can stand beside an assembly, and a jump there.
+  spot(id) { return W ? standNear(id) : null; },
+  goTo(id) { const s = W && standNear(id); if (s) place(s, s.yaw); return !!s; },
   get state() { return W && { realistic: !!W.realistic, natural: W.worker.natural, members: W.collider.count, x: W.pos.x, y: W.pos.y, z: W.pos.z, grounded: W.grounded, firstPerson: W.firstPerson, near: W.near?.id || null }; },
 };

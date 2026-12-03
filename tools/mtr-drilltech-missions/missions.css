@@ -1,0 +1,61 @@
+/* ---- Walk-mode missions (tools/mtr-drilltech-missions) ---- */
+.mission-eyebrow{font-size:10px;letter-spacing:.14em;color:#78dfc4;font-weight:650}
+.mission-hud{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:14;display:flex;align-items:center;gap:12px;max-width:min(600px,calc(100% - 400px));padding:9px 12px;background:#0d2c35f2;border:1px solid #f4a03a66;border-radius:11px;box-shadow:0 5px 25px #0007;color:#eaf4f3}
+.mission-arrow{flex:none;width:40px;height:40px;border-radius:50%;background:#f4a03a22;border:1px solid #f4a03a88;display:grid;place-items:center}
+.mission-arrow svg{width:24px;height:24px;fill:#f4a03a;transition:transform .12s linear}
+.mission-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mission-text .mission-eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mission-text b{font-size:14px;line-height:1.25}
+/* Walk mode's own messages sit where the mission banner is: move them below it. */
+.stage:has(.mission-hud) .crew-hud:not(.narrow) .walk-msg{top:92px}
+.mission-text small{color:#a9c1c7;font-size:12px}
+.mission-time{font:650 20px/1 'DM Mono',ui-monospace,monospace;color:#eaf4f3;padding:0 4px}
+.mission-time.low{color:#ff8f6b}
+.mission-hud button,.mission-card button{font:inherit;cursor:pointer;color:#cfe5e9;background:#173b43;border:1px solid #ffffff1c;border-radius:7px;min-height:38px;padding:0 12px;font-size:12.5px;font-weight:600}
+.mission-card button.primary{background:#008e71;color:#ecfff9;border-color:#00b18c}
+.mission-hud button:hover,.mission-card button:hover{filter:brightness(1.18)}
+.mission-card button:focus-visible,.mission-hud button:focus-visible{outline:2px solid #78dfc4;outline-offset:2px}
+.mission-card{position:absolute;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);overflow-y:auto;padding:18px;background:#0b2630fa;border:1px solid #ffffff26;border-radius:14px;box-shadow:0 18px 60px #000b;color:#eaf4f3;pointer-events:auto}
+.mission-card header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.mission-card h2{margin:4px 0 0;font-size:19px;line-height:1.25}
+.mission-card p{margin:0;line-height:1.5}
+.mission-lead{color:#a9c1c7;font-size:13.5px;margin-top:10px!important}
+.mission-note{color:#7f9aa2;font-size:11.5px;margin-top:12px!important}
+.mission-list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.mission-list li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px;border-radius:10px;background:#0f313a;border:1px solid #ffffff12}
+.mission-list li>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mission-kind{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#f4a03a;font-weight:650}
+.mission-list b{font-size:15px}
+.mission-list p{font-size:12.5px;color:#a9c1c7}
+.mission-list i{font-style:normal;font-size:11px;color:#78dfc4}
+.mission-options{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.mission-card .mission-options button{display:flex;gap:10px;align-items:center;text-align:left;min-height:48px;padding:8px 12px;font-size:13.5px;font-weight:500;line-height:1.35}
+.mission-options kbd{flex:none;font:650 11px/1 'DM Sans',sans-serif;width:22px;height:22px;display:grid;place-items:center;border-radius:5px;background:#ffffff1c;border:1px solid #ffffff2e}
+.mission-card .mission-options button.right{background:#0d5a49;border-color:#00b18c;color:#ecfff9;opacity:1}
+.mission-card .mission-options button.wrong{background:#5a2a1f;border-color:#ff8f6b;color:#ffe9e2;opacity:1}
+.mission-card .mission-options button:disabled{cursor:default;filter:none}
+.mission-why{margin-top:12px;padding:12px;border-radius:9px;border:1px solid #00b18c66;background:#0d3a35}
+.mission-why.no{border-color:#ff8f6b77;background:#3a211b}
+.mission-why p{font-size:13px;color:#d5e6e9;margin-top:4px}
+.mission-card footer{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.mission-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.mission-stats div{padding:12px;border-radius:9px;background:#0f313a;border:1px solid #ffffff12;display:flex;flex-direction:column;gap:3px}
+.mission-stats b{font:650 22px/1 'DM Mono',ui-monospace,monospace}
+.mission-stats span{font-size:11px;color:#a9c1c7}
+.mission-recap{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.mission-recap li{display:flex;justify-content:space-between;gap:10px;padding:8px 11px;border-radius:7px;background:#0f313a;font-size:12.5px;border-left:3px solid #00b18c}
+.mission-recap li.no{border-left-color:#ff8f6b}
+.mission-recap span{color:#a9c1c7}
+@media(max-width:1150px){.mission-hud{max-width:calc(100% - 300px);left:12px;transform:none;top:96px}}
+@media(max-width:780px){
+  /* Arrow, clock and Stop on one row; the instruction gets the full width below. */
+  .mission-hud{top:168px;left:12px;right:auto;width:calc(100% - 24px);max-width:340px;display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;padding:8px 10px}
+  .mission-arrow{width:32px;height:32px}.mission-arrow svg{width:19px;height:19px}
+  .mission-text{grid-column:1/-1;grid-row:2}
+  .mission-text b{font-size:13px}.mission-time{font-size:18px}
+  .mission-text .mission-eyebrow{display:none}
+  .mission-stats b{font-size:18px}
+  .stage:has(.mission-hud) .crew-hud.narrow .walk-msg{top:268px}
+}
+@media(max-width:900px) and (orientation:landscape){.mission-hud{top:8px;left:210px;max-width:calc(100% - 330px)}}
+@media(prefers-reduced-motion:reduce){.mission-arrow svg{transition:none}}

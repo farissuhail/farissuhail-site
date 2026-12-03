@@ -75,3 +75,398 @@
 .crew-hud.narrow .walk-btns button{padding:8px 9px;font-size:11px}
 .crew-hud.narrow .walk-btns kbd{display:none}
 .crew-hud.narrow .walk-msg{top:140px}
+
+.walk-brief-open {
+  position: absolute; top: 68px; left: 22px; max-width: calc(100% - 224px);
+  padding: 8px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border: 1px solid #75cbb3; border-radius: 7px; color: #dbfff4; background: #103239f5;
+  font: 600 12px/1.35 'DM Sans', sans-serif; cursor: pointer;
+}
+.walk-brief-open[hidden] { display: none; }
+.walk-brief-open:focus-visible, .walk-visit:focus-visible { outline: 3px solid #e2e866; outline-offset: 2px; }
+.crew-hud.narrow .walk-brief-open { top: 53px; left: 12px; max-width: calc(100% - 150px); }
+.walk-brief-stop { padding: 13px 0 16px; border-top: 1px solid #63958a60; }
+.walk-brief-stop h3 { margin: 0 0 4px; }
+.walk-brief-stop small { color: #79d8bd; }
+.walk-brief-stop p { margin: 7px 0 12px; }
+.walk-visit { font: inherit; border: 1px solid #69bda8; border-radius: 6px; padding: 7px 12px; background: #153e40; color: #ddfff3; cursor: pointer; }
+#dialog-body:has(.walk-brief-stop) a { color: #86dbc4; }
+@media (pointer: coarse) { .crew-hud .walk-cross { display: block; } .walk-brief-open, .walk-visit { min-height: 44px; } }
+
+/* Walking with the Inspector open on a small screen. The app slides the
+   Inspector over the scene as a drawer, which would cover the crosshair,
+   Inspect and Exit. Upright, it becomes a bottom sheet and the walk controls
+   move above it; on its side, the drawer stays and the controls keep to the
+   part of the scene left of it. The crosshair is never moved: it marks the
+   centre of the camera. */
+@media (max-width: 900px) and (orientation: portrait) {
+  .workspace.mobile-inspector:has(.stage.walking) { --walk-sheet: min(40vh, 300px); }
+  .workspace.mobile-inspector:has(.stage.walking) .inspector {
+    top: auto; left: 0; right: 0; bottom: 0; width: 100%; height: var(--walk-sheet);
+    border-radius: 14px 14px 0 0; border-left: 0; border-top: 1px solid #ffffff22;
+  }
+  .workspace.mobile-inspector .stage.walking :is(.walk-bar, .walk-stick, .walk-pad, .walk-prompt) {
+    translate: 0 calc(35px - var(--walk-sheet));
+  }
+  .workspace.mobile-inspector .stage.walking .walk-pad { flex-direction: row; }
+}
+@media (max-width: 900px) and (orientation: landscape) {
+  /* --walk-stage-left is set by walk.js. The drawer is at least 224px wide, so
+     with the navigator collapsed it covers part of the scene (--walk-cover)
+     and the left-hand controls move over by that much. */
+  .workspace.mobile-inspector:has(.stage.walking) {
+    --walk-drawer: max(var(--walk-stage-left, 224px), 224px);
+    --walk-cover: calc(var(--walk-drawer) - var(--walk-stage-left, 224px));
+  }
+  .workspace.mobile-inspector:has(.stage.walking) .inspector {
+    left: 0; right: auto; width: var(--walk-drawer); border-left: 0; border-right: 1px solid #ffffff22;
+  }
+  .workspace.mobile-inspector .stage.walking :is(.walk-status, .walk-brief-open, .walk-stick) { translate: var(--walk-cover) 0; }
+  .workspace.mobile-inspector .stage.walking :is(.walk-bar, .walk-prompt, .walk-msg) {
+    left: calc(50% + var(--walk-cover) / 2); max-width: calc(100% - 20px - var(--walk-cover));
+  }
+}
+
+/* A short stage (a phone held sideways): everything tightens so the stick,
+   Jump and Run clear the Crew brief button and the minimap. */
+.crew-hud.short .walk-map-wrap { width: 84px; height: 84px; }
+.crew-hud.short .walk-brief-open { top: 12px; left: 200px; max-width: calc(100% - 310px); }
+.crew-hud.short .walk-msg { top: 56px; }
+.crew-hud.short .walk-prompt { bottom: 74px; }
+@media (pointer: coarse) {
+  .crew-hud.short .walk-brief-open { min-height: 35px; }
+  .crew-hud.short .walk-stick { width: 92px; height: 92px; left: 12px; bottom: 70px; }
+  .crew-hud.short .walk-pad { flex-direction: row; right: 12px; bottom: 70px; gap: 8px; }
+  .crew-hud.short .walk-touch { width: 54px; height: 54px; }
+  /* Below the crosshair, between the stick and the Jump / Run pair. */
+  .crew-hud.short .walk-prompt { bottom: 74px; max-width: calc(100% - 250px); }
+}
+
+/* Live operations replay (source: tools/mtr-drilltech-live/, copied by tools/build-mtr-drilltech.mjs) */
+.toolbar [data-live]{color:#7fe3c8}
+.toolbar [data-live].active{background:#12564e;color:#b6f5e1}
+/* While a replay runs, the explorer's own overlays step aside. */
+.stage.live .scene-top,.stage.live .system-chips,.stage.live #system-chips,.stage.live .navigation-hint,.stage.live .camera-presets,.stage.live .scene-compass{display:none!important}
+.stage.walking .live-ui{display:none}
+
+.live-ui{position:absolute;inset:0 0 35px 0;pointer-events:none;font-family:'DM Sans',sans-serif;color:#eaf4f3;z-index:5;--live-top:150px;--live-bottom:12px}
+.live-ui[hidden],.live-tags[hidden]{display:none}
+.live-ui.tight{--live-bottom:128px}
+.live-ui button{font:inherit;cursor:pointer}
+.live-ui button:focus-visible{outline:2px solid #e2e866;outline-offset:2px}
+.live-top,.live-left,.live-right,.live-subbar,.live-card,.live-fold{pointer-events:auto}
+.live-top,.live-left,.live-right{background:#0d2c35f2;border:1px solid #ffffff22;border-radius:11px;box-shadow:0 5px 25px #12364030}
+
+/* Clock, speeds and timeline */
+.live-top{position:absolute;top:10px;left:10px;right:10px;padding:9px 11px 9px}
+.live-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.live-row button,.live-subbar button,.live-card .foot button{background:#ffffff10;border:1px solid #ffffff1f;border-radius:7px;color:#cfe6e0;font-size:12px;padding:7px 10px;min-height:32px;white-space:nowrap}
+.live-row button:hover,.live-subbar button:hover,.live-card .foot button:hover{background:#ffffff1c;color:#fff}
+.live-row .live-play{min-width:72px;background:#00b18c;color:#04221d;font-weight:700;border-color:transparent}
+.live-row .live-play:hover{background:#19c9a3;color:#04221d}
+.live-speeds{display:flex;gap:3px}
+.live-row button.on,.live-subbar button.on{background:#12564e;color:#86e2c3;border-color:#2c8f7c}
+.live-row .live-play.on{background:#00b18c;color:#04221d;border-color:transparent}
+.live-clock{font:600 14px 'Poppins',sans-serif;margin-left:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.live-score{font-size:11px;color:#ffd9a3;border:1px solid #f4a03a66;border-radius:20px;padding:3px 9px;white-space:nowrap}
+.live-grow{flex:1}
+.live-row .live-x{min-width:32px;padding:7px 0}
+.live-op{display:flex;gap:8px;align-items:flex-start;margin:8px 0 7px;font-size:12px;line-height:1.4;min-height:17px}
+.live-op b{flex:none;font-size:10px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;background:#ffffff12;border-left:3px solid #00b18c;border-radius:3px;padding:1px 7px 1px 6px}
+.live-line{position:relative;height:34px;cursor:ew-resize;touch-action:none}
+.live-line canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:5px}
+.live-marks button{position:absolute;top:-5px;width:20px;height:20px;margin-left:-10px;padding:0;background:none;border:0}
+.live-marks button::before{content:'';position:absolute;left:4px;top:3px;border:6px solid transparent;border-top:9px solid #ffd27a;filter:drop-shadow(0 1px 1px #0008)}
+.live-marks button.ok::before{border-top-color:#5fe0a8}
+.live-marks button.bad::before{border-top-color:#ff7a6b}
+.live-marks button.skip::before{border-top-color:#9fb3ba}
+.live-cursor{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px #0b202780;pointer-events:none}
+
+/* Side panels */
+.live-left,.live-right{position:absolute;top:var(--live-top);max-height:calc(100% - var(--live-top) - var(--live-bottom));overflow:auto;scrollbar-width:thin;padding:12px}
+.live-left{left:18px;width:300px;display:flex;flex-direction:column;height:calc(100% - var(--live-top) - var(--live-bottom));max-height:760px;box-sizing:border-box}
+.live-left>*{flex:none}
+.live-right{right:18px;width:236px}
+.live-ui.hide-left .live-left,.live-ui.hide-right .live-right{display:none}
+.live-left h3{margin:0;font:600 16px/1.25 'Poppins',sans-serif}
+.live-sub{margin:2px 0 8px;font-size:11px;color:#a9c3c9}
+.live-left .live-logs{display:block;width:100%;flex:1 1 150px;min-height:150px;height:0}
+.live-aux{display:flex;gap:10px;margin-top:8px;border-top:1px solid #ffffff14;padding-top:8px}
+.live-aux canvas{width:92px;height:104px;flex:none}
+.live-aux p{margin:0;font-size:11px;line-height:1.6;color:#cfe6e0}
+.live-aux p b{display:block;color:#8aa5ad;font-weight:500}
+.live-ui[data-kind=workover] .live-aux canvas{width:100%;height:132px}
+.live-ui[data-kind=workover] .live-aux p{display:none}
+.live-src{margin:8px 0 0;font-size:10px;line-height:1.4;color:#8aa5ad;border-top:1px solid #ffffff14;padding-top:7px}
+.live-right h4{margin:11px 0 4px;font:500 11px 'DM Sans',sans-serif;color:#8aa5ad}
+.live-right h4:first-child{margin-top:0}
+.live-right p{display:grid;grid-template-columns:1fr auto 34px;gap:6px;align-items:baseline;margin:0;padding:2.5px 0;font-size:12px}
+.live-right p b{font:600 13px 'Poppins',sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.live-right p i{font-style:normal;font-size:10px;color:#8aa5ad}
+.live-legend{list-style:none;margin:0;padding:0;font-size:11px;color:#cfe6e0}
+.live-legend li{display:flex;align-items:center;gap:7px;padding:1.5px 0}
+.live-legend i{width:12px;height:8px;border-radius:2px;flex:none}
+.live-legend i.mark{width:0;height:0;border:5px solid transparent;border-top:8px solid #ffd27a;border-radius:0;margin:3px 1px -3px}
+.live-fold{position:absolute;top:50%;width:16px;height:56px;margin-top:-28px;padding:0;background:#0d2c35f2;border:1px solid #ffffff22;color:#cfe6e0;font-size:14px;line-height:1}
+.live-fold[data-fold=left]{left:0;border-left:0;border-radius:0 8px 8px 0}
+.live-fold[data-fold=right]{right:0;border-right:0;border-radius:8px 0 0 8px}
+.live-ui.hide-left .live-fold[data-fold=left],.live-ui.hide-right .live-fold[data-fold=right]{transform:scaleX(-1)}
+
+/* Well view controls (shown with the toolbar's Subsurface view) */
+.live-subbar{position:absolute;top:var(--live-top);left:330px;right:266px;display:none;gap:6px;align-items:center;flex-wrap:wrap}
+.live-ui.sub .live-subbar{display:flex}
+.live-ui.hide-left .live-subbar{left:22px}
+.live-ui.hide-right .live-subbar{right:22px}
+.live-subbar button{background:#0d2c35f2;font-weight:600}
+.live-subbar span{background:#0d2c35e6;border:1px solid #ffffff1f;border-radius:7px;padding:7px 10px;font-size:11px;color:#cfe6e0}
+
+/* Readings pinned to the equipment */
+.live-tags{position:absolute;inset:0 0 35px 0;pointer-events:none;z-index:3;overflow:hidden;font-family:'DM Sans',sans-serif}
+.live-tag{position:absolute;left:0;top:0;will-change:transform}
+.live-tag[hidden]{display:none}
+.live-tag>i{position:absolute;left:-4.5px;top:-4.5px;width:9px;height:9px;border-radius:50%;background:#3d8fd1;border:1.5px solid #fff;box-sizing:border-box}
+.live-tag{--ld:24px}
+.live-tag>div{position:absolute;left:0;top:calc(-1*var(--ld));transform:translate(-50%,-100%);white-space:nowrap;background:#0d2c35f0;border:1px solid #ffffff26;border-left:2px solid #00b18c;border-radius:7px;padding:4px 9px 5px;color:#eaf4f3}
+.live-tag small{display:block;font-size:9.5px;line-height:1.2;color:#9fb9c0}
+.live-tag small:empty{display:none}
+.live-tag b{font:600 12px/1.3 'Poppins',sans-serif;font-variant-numeric:tabular-nums}
+.live-tag::before{content:'';position:absolute;left:0;top:calc(-1*var(--ld));width:1px;height:var(--ld);background:#ffffffb8}
+.live-tag[data-side=d]>div{top:var(--ld);transform:translate(-50%,0)}
+.live-tag[data-side=d]::before{top:0}
+.live-tag[data-side=r]>div{left:var(--ld);top:0;transform:translateY(-50%)}
+.live-tag[data-side=r]::before{left:0;top:0;width:var(--ld);height:1px}
+.live-tag[data-side=l]>div{left:auto;right:var(--ld);top:0;transform:translateY(-50%)}
+.live-tag[data-side=l]::before{left:calc(-1*var(--ld));top:0;width:var(--ld);height:1px}
+.live-tag.plain>i,.live-tag.plain::before{display:none}
+.live-tag.plain>div{left:0;right:auto;top:0;transform:translateY(-50%);background:#0b2027d9;border-left-width:1px;border-radius:3px;padding:1px 6px 2px}
+.live-tag.plain[data-side=q]>div{left:auto;right:4px}
+.live-tag.plain b{font:500 11px/1.3 'DM Sans',sans-serif}
+.live-tag.shoe>div{padding:2px 7px 3px;border-left-color:#eef2f3}
+.live-tag.shoe b{font-weight:500;font-size:11px}
+.live-tag.bit>i{background:#f4a03a}
+.live-tag.bit>div{background:#f4a03a;border-color:#f4a03a;color:#1b1205;padding:3px 9px 4px}
+
+/* Decision moments */
+.live-card{position:absolute;left:50%;top:calc(var(--live-top) + 4px);transform:translateX(-50%);width:min(560px,calc(100% - 24px));max-height:calc(100% - var(--live-top) - 16px);overflow:auto;background:#0d2c35fa;border:1px solid #f4a03a88;border-radius:13px;padding:16px 18px 14px;box-shadow:0 18px 60px #04161ba0;z-index:2;box-sizing:border-box}
+.live-card[hidden]{display:none}
+.live-card .k{margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#ffd9a3}
+.live-card h3{margin:4px 0 10px;font:600 18px/1.25 'Poppins',sans-serif}
+.live-card .h{margin:10px 0 3px;font-size:11px;color:#8aa5ad;text-transform:uppercase;letter-spacing:.05em}
+.live-card ul{margin:0;padding-left:18px;font-size:13px;line-height:1.5}
+.live-card p{margin:0;font-size:13px;line-height:1.5}
+.live-card .q{margin:12px 0 7px;font-weight:650}
+.live-card .opts{display:grid;gap:6px}
+.live-card .opts button{display:flex;gap:10px;align-items:flex-start;text-align:left;background:#ffffff0c;border:1px solid #ffffff22;border-radius:9px;color:#eaf4f3;padding:9px 11px;font-size:13px;line-height:1.4}
+.live-card .opts button:hover:not(:disabled){background:#12564e;border-color:#2c8f7c}
+.live-card .opts button b{flex:none;width:22px;height:22px;border-radius:50%;background:#ffffff18;display:grid;place-items:center;font-size:11px}
+.live-card .opts button:disabled{cursor:default;color:#a9c3c9}
+.live-card .opts button.right{border-color:#5fe0a8;background:#0f4a3c;color:#eaf4f3}
+.live-card .opts button.mine:not(.right){border-color:#ff7a6b;background:#4a1f1c;color:#eaf4f3}
+.live-card .verdict{margin-top:10px;font-weight:650}
+.live-card .verdict.ok{color:#7ff0bd}
+.live-card .verdict.bad{color:#ffb3a8}
+.live-card .foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.live-card .foot .go{background:#00b18c;color:#04221d;font-weight:700;border-color:transparent;padding:8px 18px}
+.live-card small{display:block;margin-top:10px;font-size:10px;line-height:1.4;color:#8aa5ad}
+.live-card .sum{list-style:none;padding:0}
+.live-card .sum li{display:grid;grid-template-columns:34px 1fr auto;gap:8px;padding:5px 0;border-top:1px solid #ffffff12;font-size:12.5px}
+.live-card .sum i{font-style:normal;font-size:11px}
+.live-card .sum .ok i{color:#7ff0bd}
+.live-card .sum .bad i{color:#ffb3a8}
+.live-card .sum .skip i{color:#9fb3ba}
+
+/* Phones and narrow panes: the panels open over the scene from the edge tabs. */
+.live-ui.narrow .live-left,.live-ui.narrow .live-right{width:min(300px,calc(100% - 44px));max-height:calc(100% - var(--live-top) - 128px);z-index:1}
+.live-ui.narrow .live-top{padding:7px 8px 8px}
+.live-ui.narrow .live-row button{padding:6px 7px;font-size:11px}
+.live-ui.narrow .live-jump[data-jump=op],.live-ui.narrow .live-score{display:none}
+.live-ui.narrow .live-clock{font-size:12px;margin-left:2px}
+.live-ui.narrow .live-op{font-size:11px;margin:6px 0}
+.live-ui.narrow .live-subbar{left:22px;right:22px}
+.live-ui.narrow .live-subbar span{display:none}
+.live-ui.narrow .live-left{height:calc(100% - var(--live-top) - 128px)}
+
+/* A short stage (a phone held sideways): the decision card takes the whole
+   height, over the replay bar, since the replay is paused while it is open. */
+.live-ui.short .live-card{top:6px;max-height:calc(100% - 12px);padding:12px 14px 10px}
+.live-ui.short .live-card h3{font-size:16px;margin-bottom:6px}
+.live-ui.short .live-left,.live-ui.short .live-right{height:auto;max-height:calc(100% - var(--live-top) - 8px);z-index:1}
+
+/* ---- Equipment bench (tools/mtr-drilltech-bench) ---- */
+.stage.on-bench .scene-top,.stage.on-bench #system-chips,.stage.on-bench .system-chips,.stage.on-bench .navigation-hint,.stage.on-bench .camera-presets,.stage.on-bench .scene-compass,.stage.on-bench .toolbar{display:none!important}
+.bench-ui{position:absolute;left:12px;top:12px;width:290px;max-height:calc(100% - 64px);display:flex;flex-direction:column;z-index:12;background:#0d2c35f2;border:1px solid #ffffff22;border-radius:11px;box-shadow:0 5px 25px #0006;color:#eaf4f3;font-size:13px}
+.bench-head{display:flex;justify-content:space-between;gap:10px;padding:12px 12px 10px;border-bottom:1px solid #ffffff14}
+.bench-head>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bench-eyebrow{font-size:10px;letter-spacing:.15em;color:#78dfc4;font-weight:650}
+.bench-name{font-size:16px;line-height:1.2}
+.bench-meta{color:#8aa5ad;font-size:11px}
+.bench-ui button{font:inherit;color:#cfe5e9;background:#173b43;border:1px solid #ffffff14;border-radius:7px;cursor:pointer;min-height:36px;padding:0 10px;font-size:12px;font-weight:600}
+.bench-ui button:hover{filter:brightness(1.18)}
+.bench-ui button.on{background:#008e71;color:#ecfff9;border-color:#00b18c}
+.bench-ui button:disabled{opacity:.4;cursor:default}
+.bench-ui button:focus-visible,.bench-ui input:focus-visible{outline:2px solid #78dfc4;outline-offset:2px}
+.bench-ui .bench-x{width:36px;padding:0;flex:none}
+.bench-body{padding:12px;display:flex;flex-direction:column;gap:11px;overflow-y:auto}
+.bench-row{display:flex;flex-direction:column;gap:5px}
+.bench-row span{display:flex;justify-content:space-between;color:#a9c1c7;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:650}
+.bench-row output{color:#78dfc4;letter-spacing:0}
+.bench-row input{width:100%;accent-color:#00b18c;height:24px;margin:0}
+.bench-btns{display:flex;gap:6px}
+.bench-btns button{flex:1}
+.bench-note{margin:0;color:#7f9aa2;font-size:11px;line-height:1.45}
+.bench-ui .bench-fold{display:none}
+@media(max-width:900px){
+  .bench-ui{left:8px;right:8px;top:auto;bottom:44px;width:auto;max-height:54%}
+  .bench-ui .bench-fold{display:block;border-radius:0 0 10px 10px;border-width:1px 0 0}
+  .bench-ui.folded .bench-body{display:none}
+  .bench-note{display:none}
+}
+@media(max-width:900px) and (orientation:landscape){.bench-ui{right:auto;width:300px;top:8px;bottom:8px;max-height:none}}
+/* On a phone the inspector is a sheet over the stage; the bench panel takes its place. */
+@media(max-width:900px){.workspace:has(.stage.on-bench) .inspector{display:none!important}}
+
+/* ---- Walk-mode missions (tools/mtr-drilltech-missions) ---- */
+.mission-eyebrow{font-size:10px;letter-spacing:.14em;color:#78dfc4;font-weight:650}
+.mission-hud{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:14;display:flex;align-items:center;gap:12px;max-width:min(600px,calc(100% - 400px));padding:9px 12px;background:#0d2c35f2;border:1px solid #f4a03a66;border-radius:11px;box-shadow:0 5px 25px #0007;color:#eaf4f3}
+.mission-arrow{flex:none;width:40px;height:40px;border-radius:50%;background:#f4a03a22;border:1px solid #f4a03a88;display:grid;place-items:center}
+.mission-arrow svg{width:24px;height:24px;fill:#f4a03a;transition:transform .12s linear}
+.mission-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mission-text .mission-eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mission-text b{font-size:14px;line-height:1.25}
+/* Walk mode's own messages sit where the mission banner is: move them below it. */
+.stage:has(.mission-hud) .crew-hud:not(.narrow) .walk-msg{top:92px}
+.mission-text small{color:#a9c1c7;font-size:12px}
+.mission-time{font:650 20px/1 'DM Mono',ui-monospace,monospace;color:#eaf4f3;padding:0 4px}
+.mission-time.low{color:#ff8f6b}
+.mission-hud button,.mission-card button{font:inherit;cursor:pointer;color:#cfe5e9;background:#173b43;border:1px solid #ffffff1c;border-radius:7px;min-height:38px;padding:0 12px;font-size:12.5px;font-weight:600}
+.mission-card button.primary{background:#008e71;color:#ecfff9;border-color:#00b18c}
+.mission-hud button:hover,.mission-card button:hover{filter:brightness(1.18)}
+.mission-card button:focus-visible,.mission-hud button:focus-visible{outline:2px solid #78dfc4;outline-offset:2px}
+.mission-card{position:absolute;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);overflow-y:auto;padding:18px;background:#0b2630fa;border:1px solid #ffffff26;border-radius:14px;box-shadow:0 18px 60px #000b;color:#eaf4f3;pointer-events:auto}
+.mission-card header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.mission-card h2{margin:4px 0 0;font-size:19px;line-height:1.25}
+.mission-card p{margin:0;line-height:1.5}
+.mission-lead{color:#a9c1c7;font-size:13.5px;margin-top:10px!important}
+.mission-note{color:#7f9aa2;font-size:11.5px;margin-top:12px!important}
+.mission-list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.mission-list li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px;border-radius:10px;background:#0f313a;border:1px solid #ffffff12}
+.mission-list li>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mission-kind{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#f4a03a;font-weight:650}
+.mission-list b{font-size:15px}
+.mission-list p{font-size:12.5px;color:#a9c1c7}
+.mission-list i{font-style:normal;font-size:11px;color:#78dfc4}
+.mission-options{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.mission-card .mission-options button{display:flex;gap:10px;align-items:center;text-align:left;min-height:48px;padding:8px 12px;font-size:13.5px;font-weight:500;line-height:1.35}
+.mission-options kbd{flex:none;font:650 11px/1 'DM Sans',sans-serif;width:22px;height:22px;display:grid;place-items:center;border-radius:5px;background:#ffffff1c;border:1px solid #ffffff2e}
+.mission-card .mission-options button.right{background:#0d5a49;border-color:#00b18c;color:#ecfff9;opacity:1}
+.mission-card .mission-options button.wrong{background:#5a2a1f;border-color:#ff8f6b;color:#ffe9e2;opacity:1}
+.mission-card .mission-options button:disabled{cursor:default;filter:none}
+.mission-why{margin-top:12px;padding:12px;border-radius:9px;border:1px solid #00b18c66;background:#0d3a35}
+.mission-why.no{border-color:#ff8f6b77;background:#3a211b}
+.mission-why p{font-size:13px;color:#d5e6e9;margin-top:4px}
+.mission-card footer{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.mission-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.mission-stats div{padding:12px;border-radius:9px;background:#0f313a;border:1px solid #ffffff12;display:flex;flex-direction:column;gap:3px}
+.mission-stats b{font:650 22px/1 'DM Mono',ui-monospace,monospace}
+.mission-stats span{font-size:11px;color:#a9c1c7}
+.mission-recap{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.mission-recap li{display:flex;justify-content:space-between;gap:10px;padding:8px 11px;border-radius:7px;background:#0f313a;font-size:12.5px;border-left:3px solid #00b18c}
+.mission-recap li.no{border-left-color:#ff8f6b}
+.mission-recap span{color:#a9c1c7}
+@media(max-width:1150px){.mission-hud{max-width:calc(100% - 300px);left:12px;transform:none;top:96px}}
+@media(max-width:780px){
+  /* Arrow, clock and Stop on one row; the instruction gets the full width below. */
+  .mission-hud{top:168px;left:12px;right:auto;width:calc(100% - 24px);max-width:340px;display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;padding:8px 10px}
+  .mission-arrow{width:32px;height:32px}.mission-arrow svg{width:19px;height:19px}
+  .mission-text{grid-column:1/-1;grid-row:2}
+  .mission-text b{font-size:13px}.mission-time{font-size:18px}
+  .mission-text .mission-eyebrow{display:none}
+  .mission-stats b{font-size:18px}
+  .stage:has(.mission-hud) .crew-hud.narrow .walk-msg{top:268px}
+}
+@media(max-width:900px) and (orientation:landscape){.mission-hud{top:8px;left:210px;max-width:calc(100% - 330px)}}
+@media(prefers-reduced-motion:reduce){.mission-arrow svg{transition:none}}
+
+/* ---- Explorer home and component catalogue (tools/mtr-drilltech-hub) ---- */
+.hub{position:fixed;left:0;right:0;bottom:0;top:76px;z-index:60;overflow-y:auto;background:radial-gradient(1100px 520px at 18% -8%,#12414a 0%,#0b2027 62%);color:#eaf4f3}
+.hub[hidden]{display:none}
+.hub button,.hub a{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-align:left;text-decoration:none}
+.hub-page{max-width:1180px;margin:0 auto;padding:44px 28px 56px}
+.hub-eyebrow{font-size:11px;letter-spacing:.16em;color:#78dfc4;font-weight:650;margin:0 0 10px}
+.hub h1{font-size:clamp(26px,3.6vw,42px);line-height:1.12;margin:0 0 10px;font-weight:650;letter-spacing:-.01em}
+.hub h2{font-size:17px;margin:0 0 6px;font-weight:650}
+.hub h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8aa5ad;margin:20px 0 6px;font-weight:650}
+.hub p{margin:0;line-height:1.55}
+.hub-lead{color:#a9c1c7;font-size:15px}
+.hub-note{color:#7f9aa2;font-size:12px;margin-top:26px!important}
+.hub-block{margin-top:34px}
+.hub-block header p,.hub-card p{color:#a9c1c7;font-size:14px}
+.hub-rigs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.hub .hub-rig{display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:12px;border:1px solid #ffffff14;background:#0d2a32;min-height:150px;transition:border-color .15s,transform .15s,background .15s}
+.hub .hub-rig:hover,.hub .hub-rig:focus-visible{border-color:#00b18c;background:#103740;transform:translateY(-2px)}
+.hub-rig-tag{font-size:10px;letter-spacing:.14em;color:#f4a03a;font-weight:650}
+.hub-rig b{font-size:18px}
+.hub-rig small{color:#a9c1c7;font-size:13px;line-height:1.45;flex:1}
+.hub-rig i,.hub-rec i{font-style:normal;font-size:11px;color:#78dfc4}
+.hub-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+.hub-card{padding:20px;border-radius:12px;border:1px solid #ffffff14;background:#0c252d;display:flex;flex-direction:column;gap:6px}
+.hub-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hub .hub-btn{padding:10px 15px;border-radius:7px;font-size:13px;font-weight:600;background:#173b43;color:#cfe5e9;border:1px solid #ffffff14;min-height:40px;display:inline-flex;align-items:center}
+.hub .hub-btn.primary{background:#008e71;color:#ecfff9;border-color:#00b18c}
+.hub .hub-btn:hover,.hub .hub-btn:focus-visible{filter:brightness(1.15)}
+.hub :focus-visible{outline:2px solid #78dfc4;outline-offset:2px}
+
+/* catalogue */
+.hub-cat{max-width:1500px;display:flex;flex-direction:column;min-height:100%;padding-top:30px;padding-bottom:24px}
+.hub-cat-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.hub-cat-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hub-tabs{display:flex;gap:4px;padding:4px;border-radius:9px;background:#091c23;border:1px solid #ffffff12}
+.hub .hub-tab{padding:8px 14px;border-radius:6px;font-size:13px;color:#94a9af;font-weight:600;min-height:36px}
+.hub .hub-tab.active{background:#163b40;color:#78dfc4}
+.hub-search{height:44px;min-width:250px;border-radius:9px;border:1px solid #ffffff1c;background:#091c23;color:#eaf4f3;padding:0 14px;font:inherit;font-size:14px}
+.hub-search::placeholder{color:#7f9aa2}
+.hub-cat-body{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;margin-top:22px;align-items:start}
+.hub-cat.has-record .hub-cat-body{grid-template-columns:230px minmax(0,1fr) 380px}
+.hub-systems{display:flex;flex-direction:column;gap:3px;position:sticky;top:14px}
+.hub .hub-sys{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:9px 10px;border-radius:7px;font-size:13px;color:#a9c1c7;min-height:40px}
+.hub .hub-sys code,.hub-rec code,.hub-link code,.hub-meta code{font-family:'DM Mono',ui-monospace,monospace;font-size:10px;color:#78dfc4}
+.hub .hub-sys i{font-style:normal;font-size:11px;color:#7f9aa2}
+.hub .hub-sys.active{background:#163b40;color:#eaf4f3}
+.hub .hub-sys:hover{background:#12313a}
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.hub .hub-rec{display:flex;flex-direction:column;gap:6px;padding:15px;border-radius:10px;border:1px solid #ffffff12;background:#0c252d;transition:border-color .15s,background .15s}
+.hub .hub-rec:hover,.hub .hub-rec.active{border-color:#00b18c;background:#103740}
+.hub-rec-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.hub-rec-top em{font-style:normal;font-size:10px;color:#8aa5ad;letter-spacing:.06em;text-transform:uppercase;text-align:right}
+.hub-rec b{font-size:15px}
+.hub-rec small{font-size:12.5px;color:#a9c1c7;line-height:1.45;flex:1}
+.hub-empty{color:#a9c1c7;padding:30px 0}
+.hub-record{position:sticky;top:14px;max-height:calc(100dvh - 120px);overflow-y:auto;padding:20px;border-radius:12px;border:1px solid #00b18c55;background:#0a2129}
+.hub-record p,.hub-record li{font-size:13.5px;color:#c4d8dc;line-height:1.55}
+.hub-record ul{margin:0;padding-left:18px}
+.hub-meta{display:flex;gap:8px;align-items:center;margin-top:8px!important}
+.hub .hub-close{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:7px;text-align:center;color:#a9c1c7}
+.hub .hub-close:hover{background:#173b43}
+.hub-links{display:flex;flex-direction:column;gap:5px}
+.hub .hub-link{display:flex;gap:9px;align-items:center;padding:9px 11px;border-radius:7px;background:#102e36;border:1px solid #ffffff10;font-size:13px;min-height:38px}
+.hub .hub-link:hover{border-color:#00b18c}
+.nav-tab[data-hub]>span{display:inline-flex}
+
+@media(max-width:1150px){
+  .hub-cat.has-record .hub-cat-body{grid-template-columns:200px minmax(0,1fr)}
+  .hub-cat-body{grid-template-columns:200px minmax(0,1fr)}
+  .hub-record{position:fixed;z-index:2;top:auto;left:0;right:0;bottom:0;max-height:78dvh;border-radius:16px 16px 0 0;box-shadow:0 -18px 50px #000a}
+}
+@media(max-width:780px){
+  .hub-page{padding:26px 16px 40px}
+  .hub-rigs,.hub-cards{grid-template-columns:1fr}
+  .hub .hub-rig{min-height:0}
+  .hub-cat-body,.hub-cat.has-record .hub-cat-body{grid-template-columns:1fr}
+  .hub-systems{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .hub .hub-sys{grid-template-columns:auto auto auto;white-space:nowrap;border:1px solid #ffffff12}
+  .hub-cat-tools,.hub-search{width:100%}
+  .hub-tabs{width:100%}.hub .hub-tab{flex:1;text-align:center}
+}
+/* Five tabs need the room the wordmark takes on a phone; the logo stays. */
+@media(max-width:480px){.topbar .brand-divider,.topbar .brand>span:last-child{display:none}}
+@media(prefers-reduced-motion:reduce){.hub .hub-rig,.hub .hub-rec{transition:none}.hub .hub-rig:hover{transform:none}}

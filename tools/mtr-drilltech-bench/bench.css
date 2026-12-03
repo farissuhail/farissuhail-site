@@ -1,0 +1,32 @@
+/* ---- Equipment bench (tools/mtr-drilltech-bench) ---- */
+.stage.on-bench .scene-top,.stage.on-bench #system-chips,.stage.on-bench .system-chips,.stage.on-bench .navigation-hint,.stage.on-bench .camera-presets,.stage.on-bench .scene-compass,.stage.on-bench .toolbar{display:none!important}
+.bench-ui{position:absolute;left:12px;top:12px;width:290px;max-height:calc(100% - 64px);display:flex;flex-direction:column;z-index:12;background:#0d2c35f2;border:1px solid #ffffff22;border-radius:11px;box-shadow:0 5px 25px #0006;color:#eaf4f3;font-size:13px}
+.bench-head{display:flex;justify-content:space-between;gap:10px;padding:12px 12px 10px;border-bottom:1px solid #ffffff14}
+.bench-head>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bench-eyebrow{font-size:10px;letter-spacing:.15em;color:#78dfc4;font-weight:650}
+.bench-name{font-size:16px;line-height:1.2}
+.bench-meta{color:#8aa5ad;font-size:11px}
+.bench-ui button{font:inherit;color:#cfe5e9;background:#173b43;border:1px solid #ffffff14;border-radius:7px;cursor:pointer;min-height:36px;padding:0 10px;font-size:12px;font-weight:600}
+.bench-ui button:hover{filter:brightness(1.18)}
+.bench-ui button.on{background:#008e71;color:#ecfff9;border-color:#00b18c}
+.bench-ui button:disabled{opacity:.4;cursor:default}
+.bench-ui button:focus-visible,.bench-ui input:focus-visible{outline:2px solid #78dfc4;outline-offset:2px}
+.bench-ui .bench-x{width:36px;padding:0;flex:none}
+.bench-body{padding:12px;display:flex;flex-direction:column;gap:11px;overflow-y:auto}
+.bench-row{display:flex;flex-direction:column;gap:5px}
+.bench-row span{display:flex;justify-content:space-between;color:#a9c1c7;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:650}
+.bench-row output{color:#78dfc4;letter-spacing:0}
+.bench-row input{width:100%;accent-color:#00b18c;height:24px;margin:0}
+.bench-btns{display:flex;gap:6px}
+.bench-btns button{flex:1}
+.bench-note{margin:0;color:#7f9aa2;font-size:11px;line-height:1.45}
+.bench-ui .bench-fold{display:none}
+@media(max-width:900px){
+  .bench-ui{left:8px;right:8px;top:auto;bottom:44px;width:auto;max-height:54%}
+  .bench-ui .bench-fold{display:block;border-radius:0 0 10px 10px;border-width:1px 0 0}
+  .bench-ui.folded .bench-body{display:none}
+  .bench-note{display:none}
+}
+@media(max-width:900px) and (orientation:landscape){.bench-ui{right:auto;width:300px;top:8px;bottom:8px;max-height:none}}
+/* On a phone the inspector is a sheet over the stage; the bench panel takes its place. */
+@media(max-width:900px){.workspace:has(.stage.on-bench) .inspector{display:none!important}}

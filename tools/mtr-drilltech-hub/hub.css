@@ -1,0 +1,83 @@
+/* ---- Explorer home and component catalogue (tools/mtr-drilltech-hub) ---- */
+.hub{position:fixed;left:0;right:0;bottom:0;top:76px;z-index:60;overflow-y:auto;background:radial-gradient(1100px 520px at 18% -8%,#12414a 0%,#0b2027 62%);color:#eaf4f3}
+.hub[hidden]{display:none}
+.hub button,.hub a{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-align:left;text-decoration:none}
+.hub-page{max-width:1180px;margin:0 auto;padding:44px 28px 56px}
+.hub-eyebrow{font-size:11px;letter-spacing:.16em;color:#78dfc4;font-weight:650;margin:0 0 10px}
+.hub h1{font-size:clamp(26px,3.6vw,42px);line-height:1.12;margin:0 0 10px;font-weight:650;letter-spacing:-.01em}
+.hub h2{font-size:17px;margin:0 0 6px;font-weight:650}
+.hub h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8aa5ad;margin:20px 0 6px;font-weight:650}
+.hub p{margin:0;line-height:1.55}
+.hub-lead{color:#a9c1c7;font-size:15px}
+.hub-note{color:#7f9aa2;font-size:12px;margin-top:26px!important}
+.hub-block{margin-top:34px}
+.hub-block header p,.hub-card p{color:#a9c1c7;font-size:14px}
+.hub-rigs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.hub .hub-rig{display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:12px;border:1px solid #ffffff14;background:#0d2a32;min-height:150px;transition:border-color .15s,transform .15s,background .15s}
+.hub .hub-rig:hover,.hub .hub-rig:focus-visible{border-color:#00b18c;background:#103740;transform:translateY(-2px)}
+.hub-rig-tag{font-size:10px;letter-spacing:.14em;color:#f4a03a;font-weight:650}
+.hub-rig b{font-size:18px}
+.hub-rig small{color:#a9c1c7;font-size:13px;line-height:1.45;flex:1}
+.hub-rig i,.hub-rec i{font-style:normal;font-size:11px;color:#78dfc4}
+.hub-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+.hub-card{padding:20px;border-radius:12px;border:1px solid #ffffff14;background:#0c252d;display:flex;flex-direction:column;gap:6px}
+.hub-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hub .hub-btn{padding:10px 15px;border-radius:7px;font-size:13px;font-weight:600;background:#173b43;color:#cfe5e9;border:1px solid #ffffff14;min-height:40px;display:inline-flex;align-items:center}
+.hub .hub-btn.primary{background:#008e71;color:#ecfff9;border-color:#00b18c}
+.hub .hub-btn:hover,.hub .hub-btn:focus-visible{filter:brightness(1.15)}
+.hub :focus-visible{outline:2px solid #78dfc4;outline-offset:2px}
+
+/* catalogue */
+.hub-cat{max-width:1500px;display:flex;flex-direction:column;min-height:100%;padding-top:30px;padding-bottom:24px}
+.hub-cat-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.hub-cat-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hub-tabs{display:flex;gap:4px;padding:4px;border-radius:9px;background:#091c23;border:1px solid #ffffff12}
+.hub .hub-tab{padding:8px 14px;border-radius:6px;font-size:13px;color:#94a9af;font-weight:600;min-height:36px}
+.hub .hub-tab.active{background:#163b40;color:#78dfc4}
+.hub-search{height:44px;min-width:250px;border-radius:9px;border:1px solid #ffffff1c;background:#091c23;color:#eaf4f3;padding:0 14px;font:inherit;font-size:14px}
+.hub-search::placeholder{color:#7f9aa2}
+.hub-cat-body{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;margin-top:22px;align-items:start}
+.hub-cat.has-record .hub-cat-body{grid-template-columns:230px minmax(0,1fr) 380px}
+.hub-systems{display:flex;flex-direction:column;gap:3px;position:sticky;top:14px}
+.hub .hub-sys{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:9px 10px;border-radius:7px;font-size:13px;color:#a9c1c7;min-height:40px}
+.hub .hub-sys code,.hub-rec code,.hub-link code,.hub-meta code{font-family:'DM Mono',ui-monospace,monospace;font-size:10px;color:#78dfc4}
+.hub .hub-sys i{font-style:normal;font-size:11px;color:#7f9aa2}
+.hub .hub-sys.active{background:#163b40;color:#eaf4f3}
+.hub .hub-sys:hover{background:#12313a}
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.hub .hub-rec{display:flex;flex-direction:column;gap:6px;padding:15px;border-radius:10px;border:1px solid #ffffff12;background:#0c252d;transition:border-color .15s,background .15s}
+.hub .hub-rec:hover,.hub .hub-rec.active{border-color:#00b18c;background:#103740}
+.hub-rec-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.hub-rec-top em{font-style:normal;font-size:10px;color:#8aa5ad;letter-spacing:.06em;text-transform:uppercase;text-align:right}
+.hub-rec b{font-size:15px}
+.hub-rec small{font-size:12.5px;color:#a9c1c7;line-height:1.45;flex:1}
+.hub-empty{color:#a9c1c7;padding:30px 0}
+.hub-record{position:sticky;top:14px;max-height:calc(100dvh - 120px);overflow-y:auto;padding:20px;border-radius:12px;border:1px solid #00b18c55;background:#0a2129}
+.hub-record p,.hub-record li{font-size:13.5px;color:#c4d8dc;line-height:1.55}
+.hub-record ul{margin:0;padding-left:18px}
+.hub-meta{display:flex;gap:8px;align-items:center;margin-top:8px!important}
+.hub .hub-close{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:7px;text-align:center;color:#a9c1c7}
+.hub .hub-close:hover{background:#173b43}
+.hub-links{display:flex;flex-direction:column;gap:5px}
+.hub .hub-link{display:flex;gap:9px;align-items:center;padding:9px 11px;border-radius:7px;background:#102e36;border:1px solid #ffffff10;font-size:13px;min-height:38px}
+.hub .hub-link:hover{border-color:#00b18c}
+.nav-tab[data-hub]>span{display:inline-flex}
+
+@media(max-width:1150px){
+  .hub-cat.has-record .hub-cat-body{grid-template-columns:200px minmax(0,1fr)}
+  .hub-cat-body{grid-template-columns:200px minmax(0,1fr)}
+  .hub-record{position:fixed;z-index:2;top:auto;left:0;right:0;bottom:0;max-height:78dvh;border-radius:16px 16px 0 0;box-shadow:0 -18px 50px #000a}
+}
+@media(max-width:780px){
+  .hub-page{padding:26px 16px 40px}
+  .hub-rigs,.hub-cards{grid-template-columns:1fr}
+  .hub .hub-rig{min-height:0}
+  .hub-cat-body,.hub-cat.has-record .hub-cat-body{grid-template-columns:1fr}
+  .hub-systems{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .hub .hub-sys{grid-template-columns:auto auto auto;white-space:nowrap;border:1px solid #ffffff12}
+  .hub-cat-tools,.hub-search{width:100%}
+  .hub-tabs{width:100%}.hub .hub-tab{flex:1;text-align:center}
+}
+/* Five tabs need the room the wordmark takes on a phone; the logo stays. */
+@media(max-width:480px){.topbar .brand-divider,.topbar .brand>span:last-child{display:none}}
+@media(prefers-reduced-motion:reduce){.hub .hub-rig,.hub .hub-rec{transition:none}.hub .hub-rig:hover{transform:none}}
