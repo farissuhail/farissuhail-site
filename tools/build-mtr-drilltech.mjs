@@ -31,6 +31,7 @@ import { applyLiveOps } from './mtr-drilltech-live/apply.mjs';
 import { applyBench } from './mtr-drilltech-bench/apply.mjs';
 import { applyMissions } from './mtr-drilltech-missions/apply.mjs';
 import { applyHub } from './mtr-drilltech-hub/apply.mjs';
+import { applySheets } from './mtr-drilltech-sheets/apply.mjs';
 import { applyAccessGate } from './mtr-drilltech-access/apply.mjs';
 
 const SITE = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -228,6 +229,11 @@ await applyMissions(TARGET);
 // Explorer home and component catalogue (tools/mtr-drilltech-hub/). The home
 // page starts every other mode, so it goes last.
 await applyHub(TARGET);
+
+// Plug-and-abandonment job sheets (tools/mtr-drilltech-sheets/): animated
+// drawings of the example job, opened from the home page. Goes after the home
+// page, whose card opens them.
+await applySheets(TARGET);
 
 /* ---------------------------------------------------------------- */
 /* Account gate                                                     */

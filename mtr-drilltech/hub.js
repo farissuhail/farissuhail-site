@@ -75,6 +75,11 @@ function homePage() {
         <div class="hub-actions"><button class="hub-btn primary" data-live="jackup">Jack-up drilling</button><button class="hub-btn" data-live="hwu" data-scn="hwu">HWU sand clean-out</button><button class="hub-btn" data-live="hwu" data-scn="hwu-pa">HWU plug and abandonment</button></div>
       </article>
       <article class="hub-card">
+        <h2>Plug and abandonment job sheets</h2>
+        <p>Eight animated drawings of the job on the HWU: the well, the unit and the six stages, with the barrier register filling in as each plug is proven.</p>
+        <div class="hub-actions"><button class="hub-btn primary" data-sheets="d1">Open the job sheets</button><button class="hub-btn" data-sheets="unit">The unit</button><button class="hub-btn" data-sheets="d4">Deep plugs</button></div>
+      </article>
+      <article class="hub-card">
         <h2>Walk the rig</h2>
         <p>Go on deck as a crew member. Take the crew brief, walk between work areas and inspect equipment up close.</p>
         <div class="hub-actions"><button class="hub-btn primary" data-walk="jackup">Jack-up</button><button class="hub-btn" data-walk="land">Land rig</button><button class="hub-btn" data-walk="hwu">HWU</button></div>
@@ -222,7 +227,7 @@ async function openModel(model, then) {
 }
 
 function onClick(e) {
-  const t = e.target.closest('[data-go],[data-open-model],[data-live],[data-walk],[data-cat-model],[data-cat-system],[data-cat-record],[data-show3d],[data-bench-id],[data-missions-model]');
+  const t = e.target.closest('[data-go],[data-open-model],[data-live],[data-walk],[data-cat-model],[data-cat-system],[data-cat-record],[data-show3d],[data-bench-id],[data-missions-model],[data-sheets]');
   if (!t) return;
   const d = t.dataset;
   if (d.go) show(d.go);
@@ -235,6 +240,7 @@ function onClick(e) {
   else if (d.show3d) openModel(H.model, () => explorer.selectComponent(d.show3d));
   else if (d.benchId) openModel(d.benchModel, () => { explorer.selectComponent(d.benchId); window.mtrBench?.open(d.benchId); });
   else if (d.missionsModel) openModel(d.missionsModel, () => window.mtrMissions?.open());
+  else if (d.sheets) window.mtrSheets?.open(d.sheets);
 }
 
 function fromAddress() {

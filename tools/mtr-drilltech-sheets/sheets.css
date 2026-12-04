@@ -1,0 +1,81 @@
+/* ---- Plug-and-abandonment job sheets (tools/mtr-drilltech-sheets) ---- */
+.sheets{position:fixed;left:0;right:0;bottom:0;top:76px;z-index:70;display:flex;flex-direction:column;background:radial-gradient(1100px 520px at 18% -8%,#12414a 0%,#0b2027 62%);color:#eaf4f3;font-family:'DM Sans',system-ui,sans-serif}
+.sheets[hidden]{display:none}
+.sheets button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.sheets :focus-visible{outline:2px solid #78dfc4;outline-offset:2px}
+.sheets svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.sheets-head{display:flex;align-items:center;gap:18px;padding:12px 20px;border-bottom:1px solid #ffffff14;flex:none}
+.sheets-eyebrow{margin:0;font-size:10px;letter-spacing:.16em;color:#78dfc4;font-weight:650}
+.sheets h1{margin:1px 0 0;font:650 20px/1.15 Poppins,'DM Sans',sans-serif;white-space:nowrap}
+.sheets-tabs{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:thin;padding:3px}
+.sheets .sheets-tabs button{flex:none;padding:8px 13px;min-height:40px;border-radius:7px;border:1px solid #ffffff14;background:#0d2a32;color:#b9d0d5;font-size:13px;font-weight:600;white-space:nowrap}
+.sheets .sheets-tabs button:hover{background:#123742;color:#eaf4f3}
+.sheets .sheets-tabs button.on{background:#f4a03a;border-color:#f4a03a;color:#06181e}
+.sheets .sheets-close{flex:none;width:40px;height:40px;border-radius:8px;border:1px solid #ffffff1f;background:#0d2a32;display:grid;place-items:center}
+.sheets .sheets-close:hover{background:#173b43}
+
+.sheets-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 372px}
+.sheets-stage{min-width:0;min-height:0;display:flex;flex-direction:column;padding:16px 16px 12px 20px;gap:10px}
+/* The canvas keeps the sheet's 984:792 shape and takes whichever of the width or the height runs out first. */
+.sheets-scroll{flex:1;min-height:0;container-type:size;display:grid;place-items:center;overflow:hidden;border-radius:10px}
+.sheets-scroll canvas{display:block;width:min(100cqw,calc(100cqh * 984 / 792));aspect-ratio:984/792;border-radius:8px;border:1px solid #2ad3ab55;background:#04141a}
+.sheets-pan{display:none;margin:0;font-size:12px;color:#8aa5ad}
+.sheets-bar{flex:none;display:flex;align-items:center;gap:10px}
+.sheets .sheets-bar button{flex:none;min-width:44px;height:44px;padding:0 12px;border-radius:8px;border:1px solid #ffffff1f;background:#0d2a32;display:inline-grid;place-items:center;font-size:13px;font-weight:650}
+.sheets .sheets-bar button:hover:not(:disabled){background:#173b43}
+.sheets .sheets-bar button:disabled{opacity:.35;cursor:default}
+.sheets .sheets-bar .sheets-play{min-width:104px;background:#008e71;border-color:#00b18c;color:#ecfff9}
+.sheets .sheets-bar .sheets-play:hover{background:#00a583}
+.sheets-bar input{flex:1;min-width:60px;height:44px;margin:0;accent-color:#2ad3ab;cursor:pointer}
+.sheets-count{flex:none;font-size:12px;color:#8aa5ad;white-space:nowrap}
+
+.sheets-side{min-height:0;overflow-y:auto;padding:18px 20px 22px;border-left:1px solid #ffffff14;background:#0a2229cc}
+.sheets-kicker{margin:0;font-size:11px;letter-spacing:.2em;font-weight:700;color:#2ad3ab}
+.sheets h2{margin:6px 0 0;font:650 27px/1.12 Poppins,'DM Sans',sans-serif;letter-spacing:-.01em;text-wrap:balance}
+.sheets-stages{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.sheets-stages li{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 5px;border-radius:6px;border:1px solid #ffffff1f;color:#6f8c94;text-align:center}
+.sheets-stages b{font:700 14px/1 Poppins,'DM Sans',sans-serif}
+.sheets-stages span{font-size:9px;line-height:1.15;letter-spacing:.02em}
+.sheets-stages li.done{background:#0f4a40;border-color:#2ad3ab80;color:#86e6cb}
+.sheets-stages li.now{background:#f4a03a;border-color:#f4a03a;color:#06181e}
+.sheets-notes{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:11px}
+.sheets-notes li{position:relative;padding-left:22px;font-size:15px;line-height:1.4;color:#d9edf0;opacity:.28;transition:opacity .35s}
+.sheets-notes li::before{content:"";position:absolute;left:3px;top:.45em;width:8px;height:8px;background:#2ad3ab;transform:rotate(45deg)}
+.sheets-notes li.key{font-weight:700;color:#fff}
+.sheets-notes li.key::before{background:#f4a03a}
+.sheets-notes li.on{opacity:1}
+.sheets-parts{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(7,auto);gap:6px 12px;counter-reset:part}
+.sheets-parts li{counter-increment:part;display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.25;opacity:.28;transition:opacity .35s}
+.sheets-parts li::before{content:counter(part);flex:none;width:21px;height:21px;border-radius:50%;border:1.3px solid #f4a03a;color:#f4a03a;display:grid;place-items:center;font-size:10.5px;font-weight:700}
+.sheets-parts li.on{opacity:1}
+.sheets-reg{width:100%;margin-top:20px;border-collapse:collapse;border:1px solid #ffffff2e;background:#06181e99;font-size:13px}
+.sheets-reg caption{text-align:left;padding:0 0 7px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#2ad3ab}
+.sheets-reg th,.sheets-reg td{padding:8px 10px;border-top:1px solid #ffffff1c;text-align:left;font-weight:600;white-space:nowrap}
+.sheets-reg td{color:#9bb4bb;font-weight:500}
+.sheets-reg td:last-child{text-align:right}
+.sheets-reg i{display:inline-block;font-style:normal;padding:3px 9px;border-radius:99px;border:1px solid #4d7078;color:#86aab2;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.sheets-reg tr.ok i{background:#0f4a40;border-color:#38d6a0;color:#7ff0c4}
+.sheets-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.sheets .sheets-links button{padding:10px 14px;min-height:40px;border-radius:7px;font-size:13px;font-weight:600;background:#173b43;color:#cfe5e9;border:1px solid #ffffff14}
+.sheets .sheets-links button.primary{background:#008e71;color:#ecfff9;border-color:#00b18c}
+.sheets .sheets-links button:hover{filter:brightness(1.15)}
+.sheets-fine{margin:18px 0 0;font-size:11.5px;line-height:1.5;color:#7f9aa2}
+
+/* Narrow screens: the drawing first, at a size its labels can be read at (pan it sideways), then the text. */
+@media(max-width:1000px){
+  .sheets{overflow-y:auto}
+  .sheets-head{flex-wrap:wrap;gap:8px 12px;padding:10px 14px}
+  .sheets-name{flex:1}
+  .sheets-tabs{order:3;flex-basis:100%}
+  .sheets-body{display:block;flex:none}
+  .sheets-stage{padding:12px 14px 10px}
+  /* place-items has to go back to start: a centred child wider than the box would overflow to the left, where no scrollbar reaches. */
+  .sheets-scroll{flex:none;container-type:normal;display:block;place-items:start;overflow-x:auto;overscroll-behavior-x:contain}
+  .sheets-scroll canvas{width:max(100%,720px)}
+  .sheets-pan{display:block}
+  .sheets-count{display:none}
+  .sheets .sheets-bar .sheets-play{min-width:88px}
+  .sheets-side{overflow:visible;border-left:0;border-top:1px solid #ffffff14;padding:16px 14px 28px}
+}
+@media(prefers-reduced-motion:reduce){.sheets-notes li,.sheets-parts li{transition:none}}
