@@ -1,5 +1,5 @@
 /**
- * NO CAP: the crew game on the hydraulic workover unit.
+ * HWU x GAMING: the crew game on the hydraulic workover unit.
  *
  * A site-only layer over the generated explorer (see apply.mjs). The player
  * picks one of the crew positions of a plug and abandonment job and plays that
@@ -26,7 +26,14 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-const STORE = 'mtr-nocap';
+const STORE = 'mtr-nocap';   // kept from the game's first name, so saved progress carries over
+const HASH = '#gaming';
+/** The game's address. The first name's address still opens it. */
+const isGameHash = () => location.hash === HASH || location.hash === '#nocap';
+/** The signed-in account, when the page sits behind the account gate. */
+const player = () => window.mtrAccess?.session?.()?.user || '';
+/** A game pass opens the game only: there is no explorer to exit to. */
+const gameOnly = () => window.mtrAccess?.session?.()?.plan === 'game';
 const REACH = 4.2;       // metres on plan from the standing spot
 const REACH_UP = 3.2;    // metres of height either way
 const HOLD_SEC = 2.2;    // how long a check is held
@@ -144,12 +151,13 @@ function render() {
 function titleView() {
   return `<section class="nc-title">
     <p class="nc-pre">MTR DRILLTECH PRESENTS</p>
-    <h1 class="nc-logo" aria-label="${esc(GAME.name)}"><span>NO</span><span>CAP</span></h1>
+    <h1 class="nc-logo" aria-label="${esc(GAME.name)}"><span>HWU<i>&#215;</i></span><span>GAMING</span></h1>
     <p class="nc-eyebrow">${esc(GAME.eyebrow)} · PLUG AND ABANDON</p>
     <p class="nc-tag">${esc(GAME.tagline)}</p>
     <button type="button" class="nc-start" data-g="crew" data-focus>PRESS START</button>
     <p class="nc-how">${ROLES.length} crew positions · ${ROLES.length * 3} missions · one well to seal</p>
-    <div class="nc-foot"><button type="button" data-g="sound">Sound: ${S.sound ? 'on' : 'off'}</button><button type="button" data-g="exit">Exit to the explorer</button></div>
+    <div class="nc-foot"><button type="button" data-g="sound">Sound: ${S.sound ? 'on' : 'off'}</button>${gameOnly() ? '' : '<button type="button" data-g="exit">Exit to the explorer</button>'}${player() ? '<button type="button" data-g="signout">Sign out</button>' : ''}</div>
+    ${player() ? `<p class="nc-player">PLAYER <b>${esc(player())}</b></p>` : ''}
     <p class="nc-note">${esc(NOTE)}</p>
   </section>`;
 }
@@ -236,7 +244,7 @@ function resultView() {
   return `<section class="nc-card nc-result ${x.pass ? 'pass' : 'fail'}">
     <div class="nc-grade" aria-label="Grade ${x.grade}">${x.grade}</div>
     <span class="nc-kicker">${esc(role.short).toUpperCase()} · MISSION ${String(x.mission + 1).padStart(2, '0')}</span>
-    <h2>${x.pass ? (lastOfAll ? 'Capped. No cap.' : 'Shift complete') : 'Run it back'}</h2>
+    <h2>${x.pass ? (lastOfAll ? 'Well capped. GG.' : 'Shift complete') : 'Run it back'}</h2>
     <p class="nc-sub">${esc(x.title)}${x.pass ? '' : `: ${Math.round(PASS * 100)}% of the XP is needed to move on`}</p>
     <div class="nc-stats"><div><b>${x.xp}</b><span>of ${x.max} XP</span></div><div><b>${clock(x.time)}</b><span>par ${clock(x.par)}${x.bonus ? ' · +' + x.bonus + ' XP' : ''}</span></div><div><b>${x.right}/${x.asked}</b><span>expected answers</span></div><div><b>${x.clean}/${x.tags}</b><span>clean tags</span></div></div>
     ${x.overboard ? `<p class="nc-meta">Overboard ${x.overboard} time${x.overboard > 1 ? 's' : ''}: -${x.overboard * 50} XP. Stay inside the handrails.</p>` : ''}
@@ -250,6 +258,9 @@ function resultView() {
 
 async function open() {
   if (G.state !== 'off' || G.opening) return false;
+  // The game is for signed-in players: a visitor whose session has ended signs in again first.
+  const gate = window.mtrAccess;
+  if (gate && !gate.session()) { location.replace(gate.base + 'login.html?next=' + encodeURIComponent(location.pathname + HASH)); return false; }
   G.opening = true;
   try {
     build();
@@ -280,7 +291,7 @@ async function open() {
     G.t = 0; G.last = performance.now();
     cancelAnimationFrame(G.raf); G.raf = requestAnimationFrame(frame);
     setState('title');
-    if (location.hash !== '#nocap') history.replaceState(null, '', '#nocap');
+    if (!isGameHash()) history.replaceState(null, '', HASH);
     return true;
   } finally { G.opening = false; }
 }
@@ -307,6 +318,8 @@ function close(keepAddress) {
   G.prev = null;
   setState('off');
   document.body.classList.remove('nocap-on', 'nocap-play');
+  // A game pass has nowhere else to go: whatever closed the game, it comes straight back.
+  if (gameOnly() && !G.leaving) { setTimeout(open, 0); return; }
   if (!keepAddress) window.mtrHub?.show('home');
 }
 
@@ -646,6 +659,7 @@ function command(name) {
   else if (name === 'resume') resume();
   else if (name === 'sound') { S.sound = !S.sound; save(); sfx('tick'); render(); }
   else if (name === 'exit') close();
+  else if (name === 'signout') { G.leaving = true; close(true); window.mtrAccess?.signOut(); }
 }
 
 /**
@@ -662,7 +676,7 @@ function onKey(e, key) {
   }
   if (e.repeat) return true;
   const enter = key === 'enter' || key === ' ';
-  if (G.state === 'title') { if (enter) command('crew'); else if (key === 'escape') close(); }
+  if (G.state === 'title') { if (enter) command('crew'); else if (key === 'escape' && !gameOnly()) close(); }
   else if (G.state === 'select') {
     if (key === 'arrowup' || key === 'arrowleft') pickRole(G.role - 1);
     else if (key === 'arrowdown' || key === 'arrowright') pickRole(G.role + 1);
@@ -683,8 +697,13 @@ addEventListener('blur', () => { G.holding = false; });
 
 // A new scene (another model, a rebuild) ends the game: its character and beacon lived in the old one.
 addEventListener('mtr-scene-dispose', () => { G.beacon = null; if (G.state !== 'off' && !G.opening) close(); });
-addEventListener('hashchange', () => { if (location.hash === '#nocap') open(); else if (G.state !== 'off') close(true); });
-if (location.hash === '#nocap') {
+addEventListener('hashchange', () => {
+  if (isGameHash()) open();
+  // A game pass stays in the game: put the address back once the Home page has reacted to it.
+  else if (gameOnly()) setTimeout(() => { window.mtrHub?.hide(); history.replaceState(null, '', HASH); if (G.state === 'off') open(); }, 0);
+  else if (G.state !== 'off') close(true);
+});
+if (isGameHash()) {
   const go = () => open();
   if (scene()) setTimeout(go, 0); else addEventListener('mtr-scene', go, { once: true });
 }

@@ -235,7 +235,7 @@ await applyHub(TARGET);
 // drawings of the example job, opened from the home page. Goes after the home
 // page, whose card opens them.
 await applySheets(TARGET);
-// NO CAP, the crew game on the HWU: runs on walk mode, opened from the Home page.
+// HWU x GAMING, the crew game on the HWU: runs on walk mode, opened from the Home page.
 await applyGame(TARGET);
 
 /* ---------------------------------------------------------------- */

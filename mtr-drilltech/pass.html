@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#041217" />
+  <title>HWU x GAMING · 1-month pass</title>
+  <meta name="description" content="A pass for HWU x GAMING, the crew game on the MTR DRILLTECH hydraulic workover unit." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23009473'/%3E%3Ctext x='20' y='28' text-anchor='middle' font-family='Arial' font-weight='bold' font-size='26' fill='white'%3EM%3C/text%3E%3C/svg%3E" />
+  <!-- Source: tools/mtr-drilltech-access/pass.html. The price, the length of the pass and the
+       payment page come from tools/mtr-drilltech-access/pay.json (node tools/mtr-access.mjs pay-url).
+       The payment page is a Billplz Payment Form; this page is also where Billplz sends the buyer back. -->
+  <script src="access.js"></script>
+  <style>
+    *{box-sizing:border-box}
+    html,body{min-height:100%;margin:0}
+    body{display:grid;place-items:center start;padding:28px clamp(16px,7vw,110px);color:#e6f1ef;font:15px/1.5 Poppins,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+      background:linear-gradient(90deg,#03101af5 0%,#041217d9 42%,#04121766 76%,#0412172b 100%),#071518 url(assets/gaming-key.jpg) center/cover no-repeat fixed}
+    main{width:100%;max-width:560px;padding:30px 30px 24px;border-radius:6px;border:1px solid rgba(244,160,58,.4);background:rgba(4,18,23,.84);backdrop-filter:blur(6px);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+    .brand img{height:30px;width:auto}
+    .brand span{font-weight:800;letter-spacing:.12em;font-size:14px}
+    .brand small{display:block;font-weight:600;font-size:10px;letter-spacing:.2em;color:#7fd6c2}
+    .glogo{margin:0 0 10px;font-weight:700;font-size:clamp(46px,12vw,72px);line-height:.86;letter-spacing:-.04em;transform:skewX(-9deg);transform-origin:left bottom;color:#fff}
+    .glogo span{display:block}
+    .glogo i{font-style:normal;font-weight:500;font-size:.6em;margin-left:.16em;vertical-align:.14em;color:#2ad3ab}
+    .glogo span:last-child{color:#f4a03a}
+    .gsub{margin:0 0 24px;font-size:11px;font-weight:700;letter-spacing:.3em;color:#2ad3ab}
+    .offer{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 18px;border:1px solid rgba(255,255,255,.14);border-left:4px solid #f4a03a;background:rgba(0,0,0,.26)}
+    .offer h1{margin:0;font-size:13px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#cfe5e9}
+    .offer p{margin:4px 0 0;font-size:13px;color:#a9c4c0}
+    .price{font-size:44px;font-weight:700;line-height:1;letter-spacing:-.02em;color:#f4a03a;white-space:nowrap}
+    ul,ol{margin:18px 0 0;padding:0;list-style:none}
+    ul li{position:relative;padding:5px 0 5px 22px;font-size:14px;color:#d6e6e4}
+    ul li::before{content:"";position:absolute;left:2px;top:13px;width:9px;height:9px;background:#2ad3ab;clip-path:polygon(3px 0,100% 0,calc(100% - 3px) 100%,0 100%)}
+    h2{margin:24px 0 0;font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#86a3a8}
+    ol{margin-top:10px;counter-reset:n}
+    ol li{counter-increment:n;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:6px 0;font-size:14px;color:#d6e6e4}
+    ol li::before{content:counter(n,decimal-leading-zero);font-weight:700;color:#f4a03a}
+    a.go{display:block;margin:24px 0 0;padding:16px 18px;text-align:center;text-decoration:none;font-weight:700;font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:#06181e;background:#f4a03a;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+    a.go:hover{background:#ffc169}
+    .small{margin:12px 0 0;font-size:12.5px;line-height:1.5;color:#a9c4c0}
+    .small a,.links a{color:#7fd6c2;font-weight:700}
+    .links{display:flex;gap:18px;flex-wrap:wrap;margin:20px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);font-size:13px}
+    .note{margin:14px 0 0;font-size:11.5px;line-height:1.5;color:#86a3a8}
+    #thanks,#unpaid{display:none}
+    .thanks #buy,.unpaid #buy{display:none}
+    .thanks #thanks,.unpaid #unpaid{display:block}
+    #thanks h1,#unpaid h1{margin:0 0 8px;font-size:26px;line-height:1.2}
+    #thanks p,#unpaid p{margin:0 0 10px;color:#d6e6e4}
+    .ref{display:none;margin:14px 0;padding:10px 14px;border-left:4px solid #2ad3ab;background:rgba(0,0,0,.26);font-size:13px;color:#a9c4c0}
+    .ref b{display:block;margin-top:2px;font-size:18px;letter-spacing:.06em;color:#fff;word-break:break-all}
+    .has-ref .ref{display:block}
+    .test{display:none;margin:0 0 16px;padding:8px 12px;border:1px dashed #f4a03a;font-size:12.5px;font-weight:700;letter-spacing:.06em;color:#f4a03a}
+    .sandbox .test{display:block}
+    @media(max-width:700px){body{place-items:start center;padding:18px 12px;background:linear-gradient(180deg,#03101aeb,#041217cf),#071518 url(assets/gaming-key.jpg) center/cover no-repeat fixed}main{padding:22px 18px 20px}.price{font-size:38px}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="assets/mtr-logo-white.png" alt="Master Team Resources" /><span>DRILLTECH<small>PRESENTS</small></span></div>
+  <div class="glogo" role="img" aria-label="HWU x GAMING"><span>HWU<i>&#215;</i></span><span>GAMING</span></div>
+  <p class="gsub">HWU CREW MODE · PLUG AND ABANDON</p>
+
+  <p class="test">TEST MODE · this is the payment provider's sandbox. No real payment is taken and no pass is issued.</p>
+
+  <section id="buy">
+    <div class="offer">
+      <div><h1 id="label">1-month pass</h1><p><span id="days">30</span> days of play · one player account</p></div>
+      <div class="price" id="price">RM188</div>
+    </div>
+
+    <ul>
+      <li><span id="roles">12</span> crew positions to play, from the OIM to the roustabout</li>
+      <li><span id="missions">36</span> missions on a hydraulic workover unit, on foot</li>
+      <li>Day One for every character: name the basic components and know the everyday HSE rules</li>
+      <li>Plays in the browser, on a computer or a phone</li>
+    </ul>
+
+    <h2>How it works</h2>
+    <ol>
+      <li><span id="step1">Pay <span class="p">RM188</span> on the payment page.</span></li>
+      <li><span>Your username and password are sent to the email address you give, once the payment is confirmed.</span></li>
+      <li><span>Sign in and play. The pass runs for <span class="d">30</span> days from the day your account is issued.</span></li>
+    </ol>
+
+    <a class="go" id="pay" href="#">Pay RM188</a>
+    <p class="small" id="payNote"></p>
+  </section>
+
+  <section id="thanks">
+    <h1>Thank you.</h1>
+    <p>Once your payment is confirmed, your username and password are sent to the email address you gave on the payment page.</p>
+    <p>The pass runs for <span class="d">30</span> days from the day your account is issued.</p>
+    <p class="ref">Your payment reference<b class="r"></b></p>
+    <p class="small">Nothing after a while, or paid twice by mistake? Write to <a class="mail" href="mailto:faris@mtr.com.my?subject=HWU%20x%20GAMING%20pass%20payment">faris@mtr.com.my</a> with your payment reference.</p>
+  </section>
+
+  <section id="unpaid">
+    <h1>Payment not completed.</h1>
+    <p>The payment page reports that this payment did not go through, so no pass is issued for it.</p>
+    <p class="ref">Reference of this attempt<b class="r"></b></p>
+    <a class="go" id="retry" href="pass.html">Try again</a>
+    <p class="small">Money left your account all the same? Write to <a class="mail" href="mailto:faris@mtr.com.my?subject=HWU%20x%20GAMING%20pass%20payment">faris@mtr.com.my</a> with the reference above.</p>
+  </section>
+
+  <div class="links"><a href="login.html?next=%23gaming">Already have an account? Sign in</a><a href="../mtr-drilltech.html">About MTR DRILLTECH</a></div>
+  <p class="note">A game for familiarisation with illustrative models. It does not assess or certify anyone. Site rules, the approved programme and your supervisor decide how work is done.</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var pay = window.MTR_PAY || {};
+  var price = pay.price || 'RM188', days = pay.days || 30, label = pay.label || '1-month pass';
+  var $ = function (id) { return document.getElementById(id); };
+  var each = function (selector, text) { Array.prototype.forEach.call(document.querySelectorAll(selector), function (el) { el.textContent = text; }); };
+  $('label').textContent = label; $('price').textContent = price; $('days').textContent = days;
+  each('.p', price); each('.d', days);
+  document.title = 'HWU x GAMING · ' + label + ' · ' + price;
+
+  var root = document.documentElement;
+  var online = /^https:\/\//.test(pay.url || '');
+  var host = online ? pay.url.split('/')[2].toLowerCase() : '';
+  var billplz = /(^|\.)billplz(-sandbox)?\.com$/.test(host);
+  if (/(^|\.)billplz-sandbox\.com$/.test(host)) root.classList.add('sandbox');
+
+  // Back from the payment page. Billplz adds billplz[id] (the bill) and billplz[paid] to the
+  // address when it sends the buyer back. This page cannot confirm a payment by itself (the
+  // signature key must never be in a public page): the account is issued after the payment
+  // is seen in the gateway's own records, so nothing here says "paid".
+  var query = location.search;
+  try { query = decodeURIComponent(query.replace(/\+/g, ' ')); } catch (e) { /* use it as it came */ }
+  var bill = (query.match(/[?&]billplz\[id\]=([A-Za-z0-9_-]{4,40})(?:&|$)/) || [])[1] || '';
+  var paid = (query.match(/[?&]billplz\[paid\]=(true|false)(?:&|$)/) || [])[1] || '';
+  if (paid === 'false') root.classList.add('unpaid');
+  else if (bill || /[?&]thanks(?![a-z])/.test(query)) root.classList.add('thanks');
+  if (bill) {
+    root.classList.add('has-ref');
+    each('.r', bill);
+    Array.prototype.forEach.call(document.querySelectorAll('.mail'), function (a) {
+      a.href = 'mailto:faris@mtr.com.my?subject=' + encodeURIComponent('HWU x GAMING pass payment ' + bill);
+    });
+  }
+  if (online) $('retry').href = pay.url;
+
+  var link = $('pay');
+  if (online) {
+    link.href = pay.url;
+    link.textContent = 'Pay ' + price;
+    if (billplz) {
+      $('step1').textContent = 'Pay ' + price + ' on the Billplz payment page. Give the email address you want your account sent to.';
+      $('payNote').textContent = 'You pay on Billplz’s own secure page. This site never sees your card or bank details.';
+    } else {
+      $('payNote').textContent = 'You pay on the payment provider’s own secure page. This site never sees your card or bank details.';
+    }
+  } else {
+    // No payment page has been set yet: say so, and offer email instead.
+    link.href = 'mailto:faris@mtr.com.my?subject=' + encodeURIComponent('HWU x GAMING ' + label + ' (' + price + ')');
+    link.textContent = 'Request a pass by email';
+    $('step1').textContent = 'Request a pass by email. You are told how to pay ' + price + '.';
+    $('payNote').textContent = 'Online payment is not open yet. Until it is, a pass is arranged by email.';
+  }
+
+  // The counts come from the game's own content, so they cannot drift from it.
+  import('./game-data.js').then(function (m) {
+    if (!m.ROLES) return;
+    $('roles').textContent = m.ROLES.length;
+    $('missions').textContent = m.ROLES.reduce(function (n, r) { return n + r.missions.length + 1; }, 0);
+  }).catch(function () { /* the figures in the page stand */ });
+})();
+</script>
+</body>
+</html>

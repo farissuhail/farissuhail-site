@@ -1,5 +1,5 @@
 /**
- * NO CAP: the crew game on the hydraulic workover unit. Content only.
+ * HWU x GAMING: the crew game on the hydraulic workover unit. Content only.
  *
  * Twelve crew positions for a plug and abandonment job. Every character starts
  * with the same induction ("Day One": name the basic components, then everyday
@@ -20,7 +20,7 @@
  */
 
 export const GAME = {
-  name: 'NO CAP',
+  name: 'HWU x GAMING',
   eyebrow: 'HWU CREW MODE',
   tagline: 'Plug it. Cap it. For real.',
   model: 'hwu',

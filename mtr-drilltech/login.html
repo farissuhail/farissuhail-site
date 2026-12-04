@@ -6,6 +6,8 @@
   <meta name="robots" content="noindex" />
   <title>MTR DRILLTECH · Sign in</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23009473'/%3E%3Ctext x='20' y='28' text-anchor='middle' font-family='Arial' font-weight='bold' font-size='26' fill='white'%3EM%3C/text%3E%3C/svg%3E" />
+  <script>/* A visitor on the way to the crew game gets the game's own sign-in page. */
+  if (/(%23|#)(gaming|nocap)(?![a-z])/i.test(location.search + location.hash)) document.documentElement.className = 'game';</script>
   <script src="access.js"></script>
   <script src="gate.js" data-login></script>
   <style>
@@ -32,22 +34,43 @@
     .signed a.go{background:#009473;color:#fff}
     .signed button.alt{background:transparent;color:#e6f1ef;border:1px solid rgba(255,255,255,.22)}
     .request{margin:22px 0 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);color:#a9c4c0;font-size:13px}
-    .request a{color:#7fd6c2;font-weight:700}
+    .request a,.error a{color:#7fd6c2;font-weight:700}
+    .game .request a{color:#f4a03a}
     .back{display:inline-block;margin-top:14px;color:#8aa6a2;font-size:12px}
+    /* ---- player sign-in for HWU x GAMING ---- */
+    .only-game{display:none!important}
+    .game .only-game{display:block!important}
+    .game .only-rig{display:none!important}
+    .game body{place-items:center start;padding:24px clamp(16px,7vw,110px);background:linear-gradient(90deg,#03101af5 0%,#041217d1 38%,#04121759 72%,#0412171f 100%),#071518 url(assets/gaming-key.jpg) center/cover no-repeat}
+    .game .card{max-width:430px;border-radius:6px;border-color:rgba(244,160,58,.4);background:rgba(4,18,23,.8);backdrop-filter:blur(6px)}
+    .game .brand{margin-bottom:16px}
+    .glogo{margin:0 0 10px;font:700 clamp(46px,13vw,68px)/.86 Poppins,"Segoe UI",system-ui,sans-serif;letter-spacing:-.04em;transform:skewX(-9deg);transform-origin:left bottom;color:#fff}
+    .glogo span{display:block}
+    .glogo i{font-style:normal;font-weight:500;font-size:.6em;margin-left:.16em;vertical-align:.14em;color:#2ad3ab}
+    .glogo span:last-child{color:#f4a03a}
+    .gsub{margin:0 0 22px;font-size:11px;font-weight:700;letter-spacing:.3em;color:#2ad3ab}
+    .game button.go,.game .signed a.go{background:#f4a03a;color:#06181e;border-radius:0;letter-spacing:.14em;text-transform:uppercase;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+    .game button.go:hover,.game .signed a.go:hover{background:#ffc169}
+    .game input{border-radius:4px}
+    .game input:focus{border-color:#f4a03a;box-shadow:0 0 0 3px rgba(244,160,58,.25)}
+    .gnote{margin:16px 0 0;color:#86a3a8;font-size:11.5px;line-height:1.5}
+    @media(max-width:700px){.game body{place-items:center;padding:20px 14px;background:linear-gradient(180deg,#03101ae6,#041217c7),#071518 url(assets/gaming-key.jpg) center/cover no-repeat}}
   </style>
 </head>
 <body>
 <main class="card">
-  <div class="brand"><img src="assets/mtr-logo-white.png" alt="Master Team Resources" /><span>DRILLTECH<small>RIG EXPLORER</small></span></div>
+  <div class="brand"><img src="assets/mtr-logo-white.png" alt="Master Team Resources" /><span>DRILLTECH<small class="only-rig">RIG EXPLORER</small><small class="only-game">PRESENTS</small></span></div>
+  <div class="glogo only-game" role="img" aria-label="HWU x GAMING"><span>HWU<i>&#215;</i></span><span>GAMING</span></div>
+  <p class="gsub only-game">HWU CREW MODE · PLUG AND ABANDON</p>
 
   <form id="form" autocomplete="on">
-    <h1>Sign in</h1>
-    <p class="lead">An account is needed for the 3D Rig Explorer and the HWU Level 2 Simulator.</p>
+    <h1><span class="only-rig">Sign in</span><span class="only-game">Player sign in</span></h1>
+    <p class="lead"><span class="only-rig">An account is needed for the 3D Rig Explorer and the HWU Level 2 Simulator.</span><span class="only-game">Enter your username and password to play.</span></p>
     <label for="user">Username</label>
     <input id="user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus />
     <label for="pass">Password</label>
     <input id="pass" name="password" type="password" autocomplete="current-password" required />
-    <button class="go" id="go" type="submit">Sign in</button>
+    <button class="go" id="go" type="submit"><span class="only-rig">Sign in</span><span class="only-game">Sign in and play</span></button>
     <p class="error" id="error" role="alert"></p>
   </form>
 
@@ -57,7 +80,9 @@
     <div class="row"><a class="go" id="continue" href="./">Continue</a><button class="alt" id="out" type="button">Sign out</button></div>
   </div>
 
-  <p class="request">No account yet? Email <a href="mailto:faris@mtr.com.my?subject=MTR%20DRILLTECH%20access%20request">faris@mtr.com.my</a> to request access.</p>
+  <p class="request only-rig">No account yet? Email <a href="mailto:faris@mtr.com.my?subject=MTR%20DRILLTECH%20access%20request">faris@mtr.com.my</a> to request access.</p>
+  <p class="request only-game">No account yet? <a href="pass.html">Get a <span id="passLabel">1-month pass</span> · <span id="passPrice">RM188</span></a></p>
+  <p class="gnote only-game">A game for familiarisation with illustrative models. It does not assess or certify anyone.</p>
   <a class="back" href="../mtr-drilltech.html">← About MTR DRILLTECH</a>
 </main>
 <script>
@@ -67,6 +92,9 @@
   var access = window.mtrAccess;
   var users = window.MTR_ACCESS || [];
   var $ = function (id) { return document.getElementById(id); };
+  var pay = window.MTR_PAY || {};
+  if (pay.label) $('passLabel').textContent = pay.label;
+  if (pay.price) $('passPrice').textContent = pay.price;
 
   // Only follow a "next" address that stays inside this folder.
   function destination() {
@@ -121,7 +149,15 @@
     // An unknown username still spends the same work as a known one.
     derive(password, user || { s: '00000000000000000000000000000000', n: 200000 }).then(function (hash) {
       if (!user || hash !== user.h) return fail();
-      localStorage.setItem(access.key, JSON.stringify({ u: user.u, k: hash, exp: Date.now() + DAYS * 864e5 }));
+      if (user.x && user.x <= Date.now()) {              // right password, but the account's time has run out
+        $('go').disabled = false;
+        $('pass').value = '';
+        $('error').innerHTML = 'This account ended on ' + new Date(user.x).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) +
+          '. <a href="pass.html">Get a new pass</a>';
+        return;
+      }
+      var until = Date.now() + DAYS * 864e5;
+      localStorage.setItem(access.key, JSON.stringify({ u: user.u, k: hash, exp: user.x ? Math.min(until, user.x) : until }));
       location.replace(destination());
     }).catch(fail);
   });

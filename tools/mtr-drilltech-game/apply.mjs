@@ -1,5 +1,5 @@
 /**
- * Add NO CAP, the crew game, to a built copy of the MTR DRILLTECH explorer.
+ * Add HWU x GAMING, the crew game, to a built copy of the MTR DRILLTECH explorer.
  *
  * Called by tools/build-mtr-drilltech.mjs after the job sheets (the Home page
  * carries the card that opens the game, and the game runs on the hooks walk
@@ -41,6 +41,8 @@ export async function applyGame(target) {
 
   await cp(path.join(HERE, 'game.js'), file('game.js'));
   await cp(path.join(HERE, 'game-data.js'), file('game-data.js'));
+  // Key art behind the player sign-in page (a capture of the game's own title scene).
+  await cp(path.join(HERE, 'gaming-key.jpg'), file('assets/gaming-key.jpg'));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

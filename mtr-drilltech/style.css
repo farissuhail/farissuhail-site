@@ -561,7 +561,7 @@
 }
 @media(prefers-reduced-motion:reduce){.sheets-notes li,.sheets-parts li{transition:none}}
 
-/* ---- NO CAP: the crew game (tools/mtr-drilltech-game) ---- */
+/* ---- HWU x GAMING: the crew game (tools/mtr-drilltech-game) ---- */
 
 /* While the game is open the 3D stage takes the whole window; the explorer's own chrome waits underneath. */
 body.nocap-on .stage{position:fixed;inset:0;z-index:60}
@@ -589,12 +589,13 @@ body.nocap-on .crew-hud :is(.walk-status,.walk-brief-open,.walk-prompt,.walk-key
 /* ------------------------------------------------------------ title */
 .nc-title{align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;padding:9vh clamp(22px,7vw,110px);background:linear-gradient(90deg,#03101af2 0%,#041217b3 36%,transparent 68%)}
 .nc-pre{margin:0;font-size:12px;letter-spacing:.42em;color:#9fc4c2;font-weight:600}
-.nc-logo{margin:4px 0 0;display:flex;gap:.16em;font:700 clamp(84px,17vw,230px)/.82 Poppins,'DM Sans',sans-serif;letter-spacing:-.045em;transform:skewX(-9deg);transform-origin:left bottom;text-transform:uppercase}
+.nc-logo{margin:4px 0 0;display:flex;flex-direction:column;align-items:flex-start;font:700 clamp(58px,11.5vw,176px)/.84 Poppins,'DM Sans',sans-serif;letter-spacing:-.045em;transform:skewX(-9deg);transform-origin:left bottom;text-transform:uppercase}
 .nc-logo span:first-child{color:#fff;text-shadow:0 0 42px #2ad3ab55}
+.nc-logo i{font-style:normal;font-weight:500;font-size:.6em;margin-left:.16em;letter-spacing:0;vertical-align:.14em;color:#2ad3ab;text-shadow:0 0 30px #2ad3ab99}
 .nc-logo span:last-child{color:#f4a03a;position:relative;text-shadow:0 0 46px #f4a03a66}
-/* The cap on the well: a bar across the top of CAP. */
-.nc-logo span:last-child::before{content:"";position:absolute;left:.02em;right:-.02em;top:-.13em;height:.085em;background:#2ad3ab;box-shadow:0 0 26px #2ad3abaa}
-.nc-eyebrow{margin:22px 0 0;font:600 clamp(13px,1.5vw,18px)/1 Poppins,sans-serif;letter-spacing:.34em;color:#2ad3ab}
+/* The cap on the well: a bar under the name. */
+.nc-logo span:last-child::after{content:"";position:absolute;left:.02em;right:-.02em;bottom:-.11em;height:.06em;background:#2ad3ab;box-shadow:0 0 26px #2ad3abaa}
+.nc-eyebrow{margin:34px 0 0;font:600 clamp(13px,1.5vw,18px)/1 Poppins,sans-serif;letter-spacing:.34em;color:#2ad3ab}
 .nc-tag{margin:10px 0 0;font:500 clamp(20px,2.6vw,34px)/1.1 Poppins,sans-serif;color:#fff}
 .nocap .nc-start{margin-top:34px;padding:17px 42px 17px 34px;font:700 18px/1 Poppins,sans-serif;letter-spacing:.2em;color:#06181e;background:#f4a03a;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);animation:nc-pulse 1.7s ease-in-out infinite}
 .nocap .nc-start:hover{background:#ffc169}
@@ -603,7 +604,9 @@ body.nocap-on .crew-hud :is(.walk-status,.walk-brief-open,.walk-prompt,.walk-key
 .nc-foot{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap}
 .nocap .nc-foot button{padding:10px 15px;min-height:40px;border:1px solid #ffffff2e;border-radius:6px;background:#06181eb0;font-size:13px;font-weight:600;color:#cfe5e9}
 .nocap .nc-foot button:hover{background:#12333c}
-.nc-note{margin:22px 0 0;max-width:520px;font-size:11.5px;line-height:1.5;color:#86a3a8}
+.nc-player{margin:14px 0 0;font-size:11px;letter-spacing:.26em;font-weight:600;color:#86a3a8}
+.nc-player b{margin-left:8px;letter-spacing:.04em;font-weight:600;color:#cfe5e9;text-transform:none}
+.nc-note{margin:14px 0 0;max-width:520px;font-size:11.5px;line-height:1.5;color:#86a3a8}
 
 /* ------------------------------------------------------- crew select */
 .nc-select{display:grid;grid-template-columns:minmax(250px,310px) minmax(0,1fr) minmax(330px,430px);grid-template-rows:auto minmax(0,1fr);gap:0 0;padding:6vh 0;min-height:0}
@@ -741,14 +744,16 @@ body.nocap-on .crew-hud :is(.walk-status,.walk-brief-open,.walk-prompt,.walk-key
 /* ----------------------------------------------- Home page entry card */
 .hub-nocap{position:relative;overflow:hidden;margin:0 0 22px;padding:26px 28px;border-radius:14px;border:1px solid #f4a03a66;background:linear-gradient(105deg,#06181e 0%,#0c2f33 55%,#3a2a12 100%);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
 .hub-nocap span{font-size:11px;letter-spacing:.3em;font-weight:700;color:#2ad3ab}
-.hub-nocap h2{margin:6px 0 0;font:700 clamp(40px,6vw,74px)/.9 Poppins,sans-serif;letter-spacing:-.03em;transform:skewX(-9deg);transform-origin:left;color:#fff}
+.hub-nocap h2{margin:6px 0 0;font:700 clamp(32px,5.2vw,68px)/.9 Poppins,sans-serif;letter-spacing:-.03em;transform:skewX(-9deg);transform-origin:left;color:#fff}
 .hub-nocap h2 b{color:#f4a03a;font-weight:700}
+.hub-nocap h2 i{font-style:normal;font-weight:500;font-size:.6em;color:#2ad3ab;vertical-align:.14em}
 .hub-nocap p{margin:12px 0 0;max-width:560px;font-size:15px;line-height:1.45;color:#cfe5e9}
 .hub .hub-nocap button{padding:16px 30px;font:700 16px/1 Poppins,sans-serif;letter-spacing:.18em;color:#06181e;background:#f4a03a;border:0;cursor:pointer;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
 .hub .hub-nocap button:hover{background:#ffc169}
 
 /* ------------------------------------------------------ small screens */
 @media(max-width:860px){
+  .nc-eyebrow{letter-spacing:.2em;line-height:1.5}
   .nc-title{padding:8vh 20px;background:linear-gradient(180deg,#03101ad9 0%,#04121780 55%,#03101ad9 100%);justify-content:flex-end}
   .nc-select{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;padding:5vh 0 0}
   .nc-bar{padding:10px 14px 8px}

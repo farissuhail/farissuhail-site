@@ -58,8 +58,8 @@ function homePage() {
     <h1>Learn the rig, system by system.</h1>
     <p class="hub-lead">${MODELS.length} rig models · ${total} equipment assemblies · 3 operation replays. Pick where to start.</p>
 
-    <section class="hub-nocap" aria-label="NO CAP, the crew game">
-      <div><span>NEW · HWU CREW MODE</span><h2>NO <b>CAP</b></h2><p>Pick your character from the plug and abandonment crew, from the OIM to the roustabout, and play their missions on foot. Everyone starts with Day One: name the basic components and know the everyday HSE rules.</p></div>
+    <section class="hub-nocap" aria-label="HWU x GAMING, the crew game">
+      <div><span>NEW · HWU CREW MODE</span><h2>HWU <i>&#215;</i> <b>GAMING</b></h2><p>Pick your character from the plug and abandonment crew, from the OIM to the roustabout, and play their missions on foot. Everyone starts with Day One: name the basic components and know the everyday HSE rules.</p></div>
       <button type="button" data-nocap="1">PLAY</button>
     </section>
 

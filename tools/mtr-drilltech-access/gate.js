@@ -20,7 +20,10 @@
       var s = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (!s || !(s.exp > Date.now())) return null;
       for (var i = 0; i < users.length; i++) {
-        if (users[i].u === s.u && users[i].h === s.k) return { user: s.u, expires: s.exp };
+        var a = users[i];
+        if (a.u !== s.u || a.h !== s.k) continue;
+        if (a.x && a.x <= Date.now()) return null;          // the account's time has run out
+        return { user: s.u, expires: a.x ? Math.min(s.exp, a.x) : s.exp, plan: a.p || 'full' };
       }
     } catch (error) { /* storage unavailable: treated as signed out */ }
     return null;
@@ -41,6 +44,26 @@
     if (window.stop) window.stop();
     location.replace(base + 'login.html?next=' + encodeURIComponent(next));
     return;
+  }
+
+  // A game pass opens HWU x GAMING and nothing else: the explorer always shows the game,
+  // and the Level 2 simulator sends its holder back to it.
+  if (current.plan === 'game') {
+    var GAME = '#gaming';
+    var here = location.href.split('#')[0].split('?')[0];
+    if (here !== base && here !== base + 'index.html') {
+      document.documentElement.style.visibility = 'hidden';
+      if (window.stop) window.stop();
+      location.replace(base + GAME);
+      return;
+    }
+    if (location.hash !== GAME) history.replaceState(null, '', GAME);
+    document.documentElement.className += ' plan-game';
+    var style = document.createElement('style');
+    style.textContent = 'html.plan-game body:not(.nocap-on)>*{visibility:hidden!important}html.plan-game #mtr-hub{display:none!important}' +
+      'html.plan-game body:not(.nocap-on)::before{content:"LOADING HWU x GAMING";position:fixed;inset:0;z-index:99999;display:grid;' +
+      'place-items:center;background:#041217;color:#9fc4c2;font:600 13px/1 system-ui,sans-serif;letter-spacing:.3em}';
+    document.head.appendChild(style);
   }
 
   document.addEventListener('DOMContentLoaded', function () {
