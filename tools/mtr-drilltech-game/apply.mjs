@@ -41,8 +41,9 @@ export async function applyGame(target) {
 
   await cp(path.join(HERE, 'game.js'), file('game.js'));
   await cp(path.join(HERE, 'game-data.js'), file('game-data.js'));
-  // Key art behind the player sign-in page (a capture of the game's own title scene).
-  await cp(path.join(HERE, 'gaming-key.jpg'), file('assets/gaming-key.jpg'));
+  // Key art for the player sign-in and pass pages, made from the game's own models:
+  // the unit as a line drawing (gaming-bg.jpg) and three of the crew as cut-outs (gaming-crew.webp).
+  for (const art of ['gaming-bg.jpg', 'gaming-crew.webp']) await cp(path.join(HERE, art), file('assets/' + art));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

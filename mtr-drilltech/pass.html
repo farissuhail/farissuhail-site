@@ -13,9 +13,13 @@
   <style>
     *{box-sizing:border-box}
     html,body{min-height:100%;margin:0}
-    body{display:grid;place-items:center start;padding:28px clamp(16px,7vw,110px);color:#e6f1ef;font:15px/1.5 Poppins,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
-      background:linear-gradient(90deg,#03101af5 0%,#041217d9 42%,#04121766 76%,#0412172b 100%),#071518 url(assets/gaming-key.jpg) center/cover no-repeat fixed}
-    main{width:100%;max-width:560px;padding:30px 30px 24px;border-radius:6px;border:1px solid rgba(244,160,58,.4);background:rgba(4,18,23,.84);backdrop-filter:blur(6px);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+    /* Key art: the unit as a line drawing behind, three of the crew in front (tools/mtr-drilltech-game). */
+    body{display:grid;place-items:center start;padding:28px clamp(16px,7vw,110px);overflow-x:hidden;color:#e6f1ef;font:15px/1.5 Poppins,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+      background:#041217 url(assets/gaming-bg.jpg) 50% 50%/cover no-repeat fixed}
+    .crew{display:block;position:fixed;right:0;bottom:0;height:74vh;max-width:calc(100vw - 640px);object-fit:contain;object-position:100% 100%;pointer-events:none;user-select:none;animation:crew-in .8s .15s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes crew-in{from{opacity:0;transform:translateX(70px)}to{opacity:1;transform:none}}
+    @media(prefers-reduced-motion:reduce){.crew{animation:none}}
+    main{position:relative;z-index:1;width:100%;max-width:560px;padding:30px 30px 24px;border-radius:6px;border:1px solid rgba(244,160,58,.4);background:rgba(4,18,23,.84);backdrop-filter:blur(6px);box-shadow:0 30px 80px rgba(0,0,0,.45)}
     .brand{display:flex;align-items:center;gap:12px;margin-bottom:16px}
     .brand img{height:30px;width:auto}
     .brand span{font-weight:800;letter-spacing:.12em;font-size:14px}
@@ -52,10 +56,11 @@
     .has-ref .ref{display:block}
     .test{display:none;margin:0 0 16px;padding:8px 12px;border:1px dashed #f4a03a;font-size:12.5px;font-weight:700;letter-spacing:.06em;color:#f4a03a}
     .sandbox .test{display:block}
-    @media(max-width:700px){body{place-items:start center;padding:18px 12px;background:linear-gradient(180deg,#03101aeb,#041217cf),#071518 url(assets/gaming-key.jpg) center/cover no-repeat fixed}main{padding:22px 18px 20px}.price{font-size:38px}}
+    @media(max-width:700px){body{display:block;padding:0 12px 18px;background-position:42% 50%}.crew{position:static;width:calc(100% + 24px);max-width:none;height:auto;margin:0 -12px -38px}main{margin:0 auto;padding:22px 18px 20px}.price{font-size:38px}}
   </style>
 </head>
 <body>
+<img class="crew" src="assets/gaming-crew.webp" alt="" />
 <main>
   <div class="brand"><img src="assets/mtr-logo-white.png" alt="Master Team Resources" /><span>DRILLTECH<small>PRESENTS</small></span></div>
   <div class="glogo" role="img" aria-label="HWU x GAMING"><span>HWU<i>&#215;</i></span><span>GAMING</span></div>
