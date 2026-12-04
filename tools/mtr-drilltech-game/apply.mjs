@@ -1,0 +1,50 @@
+/**
+ * Add NO CAP, the crew game, to a built copy of the MTR DRILLTECH explorer.
+ *
+ * Called by tools/build-mtr-drilltech.mjs after the job sheets (the Home page
+ * carries the card that opens the game, and the game runs on the hooks walk
+ * mode publishes), and runnable on its own against an already-built folder:
+ *
+ *   node tools/mtr-drilltech-game/apply.mjs            (defaults to ./mtr-drilltech)
+ *
+ * Nothing in the upstream app is patched: the layer is two modules, their
+ * styles and one script tag.
+ */
+import { cp, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+
+function replaceOnce(source, find, replace, label) {
+  if (!source.includes(find)) throw new Error(`Expected pattern missing (game: ${label}): ${find.slice(0, 80)}`);
+  return source.replace(find, () => replace);
+}
+
+export async function applyGame(target) {
+  const file = (name) => path.join(target, name);
+
+  let html = await readFile(file('index.html'), 'utf8');
+  if (html.includes('src="game.js"')) throw new Error('The crew game is already applied to ' + target);
+  if (!html.includes('src="walk.js"')) throw new Error('Apply walk mode before the crew game: ' + target);
+  if (!html.includes('src="hub.js"')) throw new Error('Apply the explorer home before the crew game: ' + target);
+  html = replaceOnce(
+    html,
+    '<script type="module" src="live.js"></script>',
+    '<script type="module" src="live.js"></script>\r\n  <script type="module" src="game.js"></script>',
+    'script tag',
+  );
+  await writeFile(file('index.html'), html);
+
+  const css = (await readFile(file('style.css'), 'utf8')) + '\n' + (await readFile(path.join(HERE, 'game.css'), 'utf8'));
+  await writeFile(file('style.css'), css);
+
+  await cp(path.join(HERE, 'game.js'), file('game.js'));
+  await cp(path.join(HERE, 'game-data.js'), file('game-data.js'));
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const target = path.resolve(process.argv[2] ?? path.join(HERE, '..', '..', 'mtr-drilltech'));
+  await applyGame(target);
+  console.log('Crew game applied to ' + target);
+}

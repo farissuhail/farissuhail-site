@@ -293,6 +293,30 @@ function logoTexture(THREE) {
   return texture;
 }
 
+/**
+ * Crew colours. Another layer (the crew game) can change them through
+ * mtrWalk.outfit(); the defaults are the navy coverall and yellow vest.
+ */
+const LOOK = { coverall: null, vest: null, hat: '#f3f2ea', u: null, hats: new Set() };
+function lookUniforms(THREE) {
+  if (!LOOK.u) {
+    LOOK.u = { coverall: { value: new THREE.Color().setRGB(0.03, 0.065, 0.15) }, vest: { value: new THREE.Color().setRGB(0.72, 0.84, 0.02) } };
+    if (LOOK.coverall) LOOK.u.coverall.value.set(LOOK.coverall);
+    if (LOOK.vest) LOOK.u.vest.value.set(LOOK.vest);
+  }
+  return LOOK.u;
+}
+function outfit(o = {}) {
+  if (!o) { // back to the default crew colours
+    LOOK.coverall = LOOK.vest = null;
+    LOOK.u?.coverall.value.setRGB(0.03, 0.065, 0.15); LOOK.u?.vest.value.setRGB(0.72, 0.84, 0.02);
+    o = { hat: '#f3f2ea' };
+  }
+  if (o.coverall) { LOOK.coverall = o.coverall; LOOK.u?.coverall.value.set(o.coverall); }
+  if (o.vest) { LOOK.vest = o.vest; LOOK.u?.vest.value.set(o.vest); }
+  if (o.hat) { LOOK.hat = o.hat; for (const m of LOOK.hats) m.color.set(o.hat); }
+}
+
 const DRESS_VERTEX = `
 attribute vec4 zone;
 varying vec4 vZone;
@@ -305,12 +329,12 @@ const DRESS_FRAGMENT = `
 {
   float y = vRest.y, ax = abs(vRest.x);
   float torso = smoothstep(0.45, 0.6, vZone.z);
-  vec3 c = vec3(0.03, 0.065, 0.15);                                      // navy coverall
+  vec3 c = uCoverall;                                                    // coverall
   c = mix(c, vec3(0.62), step(0.40, y) * step(y, 0.45) * (1.0 - torso)); // tape at the shins
   float vest = torso * step(1.04, y) * step(y, 1.50) * step(ax, 0.26);
   float tape = step(1.10, y) * step(y, 1.145) + step(1.25, y) * step(y, 1.295)
     + step(1.295, y) * step(0.085, ax) * step(ax, 0.13);
-  c = mix(c, vec3(0.72, 0.84, 0.02), vest);                              // hi-vis vest
+  c = mix(c, uVest, vest);                                               // hi-vis vest
   c = mix(c, vec3(0.78), vest * clamp(tape, 0.0, 1.0));                  // reflective tape
   // Company logo: across the back between the tapes, and on the chest between the braces.
   vec2 luv = vec2(-1.0);
@@ -354,6 +378,8 @@ function buildRealWorker(THREE, { meta, bin }) {
   const logo = logoTexture(THREE); textures.push(logo);
   materials.body.onBeforeCompile = (shader) => {
     shader.uniforms.uLogo = { value: logo };
+    const look = lookUniforms(THREE);
+    shader.uniforms.uCoverall = look.coverall; shader.uniforms.uVest = look.vest;
     // Clothing sits a little off the body, the vest a little more.
     shader.vertexShader = shader.vertexShader.replace('void main() {', DRESS_VERTEX).replace(
       '#include <begin_vertex>',
@@ -363,7 +389,7 @@ function buildRealWorker(THREE, { meta, bin }) {
       transformed += objectNormal * (1.0 - bare) * (0.012 + 0.014 * vestV);`,
     );
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', 'uniform sampler2D uLogo;\nvarying vec4 vZone;\nvarying vec3 vRest;\nvarying float vFacing;\nvoid main() {')
+      .replace('void main() {', 'uniform sampler2D uLogo;\nuniform vec3 uCoverall;\nuniform vec3 uVest;\nvarying vec4 vZone;\nvarying vec3 vRest;\nvarying float vFacing;\nvoid main() {')
       .replace('#include <map_fragment>', DRESS_FRAGMENT);
   };
   for (const key of ['body', 'eyes', 'brows']) {
@@ -382,7 +408,8 @@ function buildRealWorker(THREE, { meta, bin }) {
 
   // Hard hat, built in rest-pose space then handed to the head bone.
   root.updateMatrixWorld(true);
-  const hatMat = new THREE.MeshStandardMaterial({ color: '#f3f2ea', roughness: 0.38, metalness: 0.05 });
+  const hatMat = new THREE.MeshStandardMaterial({ color: LOOK.hat, roughness: 0.38, metalness: 0.05 });
+  LOOK.hats.add(hatMat);
   const hat = new THREE.Group();
   const dome = new THREE.Mesh(new THREE.SphereGeometry(0.118, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), hatMat);
   dome.scale.set(1, 0.92, 1.14);
@@ -450,6 +477,7 @@ function buildRealWorker(THREE, { meta, bin }) {
     dispose() {
       mixer.stopAllAction();
       root.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+      LOOK.hats.delete(hatMat);
       textures.forEach((t) => t.dispose()); skeleton.dispose();
     },
   };
@@ -669,7 +697,7 @@ function place(spot, lookYaw) {
   W.pos.set(spot.x, spot.y, spot.z);
   W.vy = 0; W.grounded = true;
   if (lookYaw !== undefined) { W.yaw = lookYaw; W.camYaw = lookYaw + Math.PI; W.camPitch = -0.12; }
-  W.camDist = 5.2;
+  W.camDist = W.chase ?? 5.2;
 }
 
 // A briefing stop must show a real, selectable surface from a standing position.
@@ -886,6 +914,7 @@ function update(_time, fixedDt) {
   W.jumpQueued = false;
   if ((W.offshore && p.y < 0.4) || p.y < -80) {
     place(W.spawn);
+    window.mtrWalk.onOverboard?.();
     say(W.offshore ? 'Man overboard! Recovered to the main deck. Stay inside the handrails.' : 'Back to the start point.', 3600);
   }
 
@@ -908,9 +937,10 @@ function update(_time, fixedDt) {
     const py = p.y + 1.55;
     W.tmpA.set(p.x, py, p.z); W.tmpB.set(cy, 0, -sy);
     const sideHit = cast(W.tmpA, W.tmpB, 0.62);
-    const shoulder = sideHit ? Math.min(0.45, Math.max(0, sideHit.distance - 0.16)) : 0.45;
+    const side = W.shoulder ?? 0.45;
+    const shoulder = sideHit ? Math.min(side, Math.max(0, sideHit.distance - 0.16)) : side;
     const px = p.x + cy * shoulder, pz = p.z - sy * shoulder;
-    let want = 5.2;
+    let want = W.chase ?? 5.2;
     W.tmpA.set(px, py, pz); W.tmpB.copy(look).multiplyScalar(-1);
     const hit = cast(W.tmpA, W.tmpB, want + 0.3);
     if (hit) want = Math.max(0, hit.distance - 0.3);
@@ -966,7 +996,7 @@ function drawMap() {
     c.lineWidth = picked || here ? 3 : 1.5;
     c.fillRect(x, y, w, h); c.strokeRect(x, y, w, h);
   }
-  const goal = W.boxById.get(briefTarget);
+  const goal = W.boxById.get(W.mark || briefTarget);
   if (goal && shown(kit.parts.get(goal.id))) {
     const centre = goal.box.getCenter(W.tmpA);
     const dx = (centre.x - p.x) * scale, dz = (centre.z - p.z) * scale;
@@ -1021,6 +1051,8 @@ function goToSelected() {
 
 function inspect() {
   findNear();
+  // Another layer (the crew game) may take the inspect action: it returns true when it did.
+  if (window.mtrWalk.onInspect?.(W.near?.id || null)) return;
   if (!W.near) { say('Move closer and aim the crosshair at a visible assembly.'); return; }
   kit.onSelect(W.near.id, false);
   if (availableStops().some(([id]) => id === W.near.id)) {
@@ -1140,6 +1172,20 @@ window.mtrWalk = {
   get active() { return !!W; },
   // For the missions layer: where a crew member can stand beside an assembly, and a jump there.
   spot(id) { return W ? standNear(id) : null; },
+  // For the crew game: crew colours, a showcase camera, a minimap goal.
+  outfit,
+  pose(o = {}) {
+    if (!W) return;
+    if (o.dist !== undefined) W.chase = o.dist ?? undefined;
+    if (o.shoulder !== undefined) W.shoulder = o.shoulder ?? undefined;
+    if (o.face !== undefined) W.yaw = o.face;
+    if (o.yaw !== undefined) W.camYaw = o.yaw;
+    if (o.pitch !== undefined) W.camPitch = o.pitch;
+    if (o.first !== undefined) W.firstPerson = !!o.first;
+  },
+  mark(id) { if (W) W.mark = id || null; },
+  put(spot, yaw) { if (W && spot) place(spot, yaw); },
+  clearKeys() { if (W) { W.keys.clear(); W.runLatch = false; } },
   goTo(id) { const s = W && standNear(id); if (s) place(s, s.yaw); return !!s; },
-  get state() { return W && { realistic: !!W.realistic, natural: W.worker.natural, members: W.collider.count, x: W.pos.x, y: W.pos.y, z: W.pos.z, grounded: W.grounded, firstPerson: W.firstPerson, near: W.near?.id || null }; },
+  get state() { return W && { realistic: !!W.realistic, natural: W.worker.natural, members: W.collider.count, x: W.pos.x, y: W.pos.y, z: W.pos.z, yaw: W.yaw, camYaw: W.camYaw, grounded: W.grounded, firstPerson: W.firstPerson, near: W.near?.id || null }; },
 };

@@ -32,6 +32,7 @@ import { applyBench } from './mtr-drilltech-bench/apply.mjs';
 import { applyMissions } from './mtr-drilltech-missions/apply.mjs';
 import { applyHub } from './mtr-drilltech-hub/apply.mjs';
 import { applySheets } from './mtr-drilltech-sheets/apply.mjs';
+import { applyGame } from './mtr-drilltech-game/apply.mjs';
 import { applyAccessGate } from './mtr-drilltech-access/apply.mjs';
 
 const SITE = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -234,6 +235,8 @@ await applyHub(TARGET);
 // drawings of the example job, opened from the home page. Goes after the home
 // page, whose card opens them.
 await applySheets(TARGET);
+// NO CAP, the crew game on the HWU: runs on walk mode, opened from the Home page.
+await applyGame(TARGET);
 
 /* ---------------------------------------------------------------- */
 /* Account gate                                                     */

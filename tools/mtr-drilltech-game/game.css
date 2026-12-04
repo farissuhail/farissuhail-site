@@ -1,0 +1,215 @@
+/* ---- NO CAP: the crew game (tools/mtr-drilltech-game) ---- */
+
+/* While the game is open the 3D stage takes the whole window; the explorer's own chrome waits underneath. */
+body.nocap-on .stage{position:fixed;inset:0;z-index:60}
+body.nocap-on #viewport,body.nocap-on .crew-hud{inset:0}
+body.nocap-on .stage-footer,body.nocap-on .mission-card,body.nocap-on .mission-hud,body.nocap-on .canvas-loading{display:none!important}
+body.nocap-on>button[title^="Signed in"]{display:none!important}
+body.nocap-on:not(.nocap-play) .crew-hud{display:none!important}
+body.nocap-on .crew-hud :is(.walk-status,.walk-brief-open,.walk-prompt,.walk-keys,[data-walk="goto"],[data-walk="exit"],[data-walk="inspect"],[data-missions]){display:none!important}
+
+.nocap{position:fixed;inset:0;z-index:80;color:#eaf4f3;font-family:'DM Sans',system-ui,sans-serif;display:grid}
+.nocap[hidden]{display:none}
+.nocap[data-state="play"]{pointer-events:none}
+.nocap button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.nocap :focus-visible,.nocap-hud :focus-visible{outline:2px solid #ffd27a;outline-offset:3px}
+.nocap kbd,.nocap-hud kbd{font:700 11px/1 'DM Sans',sans-serif;background:#ffffff1f;border:1px solid #ffffff38;border-radius:4px;padding:3px 6px;color:#f3fffb}
+.nocap-fx,.nocap-view{grid-area:1/1}
+/* Vignette, and letterbox bars on the screens that are not play. */
+.nocap-fx{pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 52%,#020c10b8 100%)}
+.nocap-fx::before,.nocap-fx::after{content:"";position:absolute;left:0;right:0;height:6vh;background:#020a0d;transition:height .5s cubic-bezier(.2,.8,.2,1)}
+.nocap-fx::before{top:0}.nocap-fx::after{bottom:0}
+.nocap[data-state="play"] .nocap-fx::before,.nocap[data-state="play"] .nocap-fx::after{height:0}
+.nocap:is([data-state="ask"],[data-state="pause"],[data-state="brief"],[data-state="result"]) .nocap-fx{background:#041217c7;backdrop-filter:blur(3px)}
+.nocap-view{position:relative;min-height:0;overflow:hidden;display:grid}
+
+/* ------------------------------------------------------------ title */
+.nc-title{align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;padding:9vh clamp(22px,7vw,110px);background:linear-gradient(90deg,#03101af2 0%,#041217b3 36%,transparent 68%)}
+.nc-pre{margin:0;font-size:12px;letter-spacing:.42em;color:#9fc4c2;font-weight:600}
+.nc-logo{margin:4px 0 0;display:flex;gap:.16em;font:700 clamp(84px,17vw,230px)/.82 Poppins,'DM Sans',sans-serif;letter-spacing:-.045em;transform:skewX(-9deg);transform-origin:left bottom;text-transform:uppercase}
+.nc-logo span:first-child{color:#fff;text-shadow:0 0 42px #2ad3ab55}
+.nc-logo span:last-child{color:#f4a03a;position:relative;text-shadow:0 0 46px #f4a03a66}
+/* The cap on the well: a bar across the top of CAP. */
+.nc-logo span:last-child::before{content:"";position:absolute;left:.02em;right:-.02em;top:-.13em;height:.085em;background:#2ad3ab;box-shadow:0 0 26px #2ad3abaa}
+.nc-eyebrow{margin:22px 0 0;font:600 clamp(13px,1.5vw,18px)/1 Poppins,sans-serif;letter-spacing:.34em;color:#2ad3ab}
+.nc-tag{margin:10px 0 0;font:500 clamp(20px,2.6vw,34px)/1.1 Poppins,sans-serif;color:#fff}
+.nocap .nc-start{margin-top:34px;padding:17px 42px 17px 34px;font:700 18px/1 Poppins,sans-serif;letter-spacing:.2em;color:#06181e;background:#f4a03a;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);animation:nc-pulse 1.7s ease-in-out infinite}
+.nocap .nc-start:hover{background:#ffc169}
+@keyframes nc-pulse{50%{filter:brightness(1.22);transform:translateX(5px)}}
+.nc-how{margin:16px 0 0;font-size:13.5px;color:#b5cfd1;letter-spacing:.04em}
+.nc-foot{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap}
+.nocap .nc-foot button{padding:10px 15px;min-height:40px;border:1px solid #ffffff2e;border-radius:6px;background:#06181eb0;font-size:13px;font-weight:600;color:#cfe5e9}
+.nocap .nc-foot button:hover{background:#12333c}
+.nc-note{margin:22px 0 0;max-width:520px;font-size:11.5px;line-height:1.5;color:#86a3a8}
+
+/* ------------------------------------------------------- crew select */
+.nc-select{display:grid;grid-template-columns:minmax(250px,310px) minmax(0,1fr) minmax(330px,430px);grid-template-rows:auto minmax(0,1fr);gap:0 0;padding:6vh 0;min-height:0}
+.nc-bar{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:16px clamp(16px,3vw,40px) 12px}
+.nocap .nc-bar button{width:42px;height:42px;border-radius:8px;border:1px solid #ffffff2e;background:#06181ec7;font-size:18px}
+.nc-bar span{display:block;font-size:11px;letter-spacing:.3em;color:#2ad3ab;font-weight:700}
+.nc-bar b{font:700 clamp(22px,2.6vw,34px)/1.1 Poppins,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.nc-roster{grid-column:1;min-height:0;overflow-y:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:5px;padding:6px 10px 16px clamp(16px,3vw,40px);background:linear-gradient(90deg,#041217e6,#04121700)}
+.nocap .nc-roster button{flex:none;display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;padding:9px 12px;min-height:50px;border-radius:6px;border:1px solid transparent;background:#06181e99;transition:transform .15s,background .15s}
+.nocap .nc-roster button:hover{background:#0f2f37}
+.nocap .nc-roster button.on{background:#f4a03a;color:#06181e;transform:translateX(12px);border-color:#ffd27a}
+.nc-roster i{font:700 15px/1 Poppins,sans-serif;font-style:normal;opacity:.55}
+.nc-roster b{display:block;font:700 14.5px/1.15 Poppins,sans-serif;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nc-roster small{display:block;font-size:11px;opacity:.72;margin-top:2px}
+.nc-roster em{display:flex;gap:3px}
+.nc-roster u{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;opacity:.5}
+.nc-roster u.ok{background:currentColor;opacity:1}
+.nc-role{grid-column:3;min-height:0;overflow-y:auto;scrollbar-width:thin;margin-right:clamp(12px,3vw,40px);padding:20px 22px 18px;background:#06181ed9;border:1px solid #ffffff1c;border-top:3px solid var(--role,#f4a03a);border-radius:4px 4px 12px 12px;backdrop-filter:blur(9px);align-self:start;max-height:100%}
+.nc-squad{font-size:10.5px;letter-spacing:.2em;font-weight:700;color:#2ad3ab;text-transform:uppercase}
+.nc-role h2{margin:8px 0 0;font:700 clamp(30px,3.4vw,46px)/.98 Poppins,sans-serif;text-transform:uppercase;letter-spacing:-.01em;transform:skewX(-7deg);transform-origin:left}
+.nc-name{margin:8px 0 0;font:600 15px/1.2 Poppins,sans-serif;color:#f4a03a}
+.nc-line{margin:6px 0 0;font-size:14.5px;line-height:1.4;color:#d9edf0}
+.nc-does{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:5px}
+.nc-does li{position:relative;padding-left:17px;font-size:13px;line-height:1.35;color:#a9c4c8}
+.nc-does li::before{content:"";position:absolute;left:1px;top:.5em;width:7px;height:7px;background:#2ad3ab;transform:rotate(45deg)}
+.nc-missions{margin-top:16px;display:grid;gap:6px}
+.nocap .nc-missions button{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;padding:9px 11px;min-height:52px;border-radius:6px;border:1px solid #ffffff1f;background:#0b272f}
+.nocap .nc-missions button:hover:not(:disabled){background:#12363f}
+.nocap .nc-missions button.on{border-color:#f4a03a;box-shadow:inset 3px 0 0 #f4a03a}
+.nocap .nc-missions button.locked{opacity:.42;cursor:default}
+.nc-missions i{font:700 14px/1 Poppins,sans-serif;font-style:normal;color:#7f9aa2}
+.nc-missions b{display:block;font:700 14px/1.2 Poppins,sans-serif;text-transform:uppercase}
+.nc-missions small{display:block;font-size:11.5px;color:#9bb4bb;margin-top:2px}
+.nc-missions em{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.08em;padding:4px 8px;border-radius:99px;border:1px solid #4d7078;color:#9bbcc3;white-space:nowrap}
+.nc-missions .done em{background:#0f4a40;border-color:#38d6a0;color:#7ff0c4}
+.nocap .nc-go{margin-top:16px;width:100%;padding:14px 20px;display:flex;align-items:baseline;justify-content:center;gap:12px;font:700 18px/1 Poppins,sans-serif;letter-spacing:.18em;color:#06181e;background:#f4a03a;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.nocap .nc-go:hover{background:#ffc169}
+.nc-go small{font:600 12px/1 'DM Sans',sans-serif;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
+.nc-keys{margin:12px 0 0;font-size:11.5px;color:#86a3a8;text-align:center}
+
+/* -------------------------------------------- cards: brief, ask, pause, result */
+.nc-card{place-self:center;width:min(680px,calc(100vw - 28px));max-height:calc(100dvh - 14vh);overflow-y:auto;scrollbar-width:thin;padding:26px 28px 24px;background:#07212ae8;border:1px solid #ffffff24;border-left:4px solid #f4a03a;border-radius:4px 14px 14px 4px;box-shadow:0 30px 80px #000a;backdrop-filter:blur(10px);animation:nc-in .28s cubic-bezier(.2,.8,.2,1)}
+.nc-card:focus{outline:none}
+@keyframes nc-in{from{opacity:0;transform:translateY(14px) scale(.985)}}
+.nc-kicker{font-size:11px;letter-spacing:.24em;font-weight:700;color:#2ad3ab}
+.nc-card h2{margin:8px 0 0;font:700 clamp(24px,3.2vw,38px)/1.08 Poppins,sans-serif;letter-spacing:-.01em;text-wrap:balance}
+.nc-brief h2,.nc-result h2,.nc-pause h2{text-transform:uppercase;transform:skewX(-7deg);transform-origin:left;font-size:clamp(34px,5vw,58px)}
+.nc-ask h2{font-size:clamp(20px,2.4vw,27px);line-height:1.2}
+.nc-sub{margin:8px 0 0;font:600 16px/1.3 Poppins,sans-serif;color:#f4a03a}
+.nc-lead{margin:12px 0 0;font-size:15px;line-height:1.5;color:#d9edf0}
+.nc-rules{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.nc-rules li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;align-items:baseline;font-size:14px;line-height:1.4;color:#c5dde1}
+.nc-rules b{font:700 12px/1 Poppins,sans-serif;letter-spacing:.14em;color:#06181e;background:#2ad3ab;padding:5px 0;text-align:center;border-radius:3px}
+.nc-meta{margin:16px 0 0;font-size:12.5px;line-height:1.6;color:#8fabb1}
+.nc-card footer{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px}
+.nc-card footer.stack{flex-direction:column;align-items:stretch}
+.nocap .nc-card footer button{padding:12px 20px;min-height:46px;border-radius:7px;border:1px solid #ffffff2e;background:#12333c;font-size:14px;font-weight:650}
+.nocap .nc-card footer button:hover{background:#1a4650}
+.nocap .nc-card footer button.primary{background:#f4a03a;border-color:#ffd27a;color:#06181e;font:700 15px/1 Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.nocap .nc-card footer button.primary:hover{background:#ffc169}
+.nc-options{margin-top:18px;display:grid;gap:9px}
+.nocap .nc-options button{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:13px 15px;min-height:54px;border-radius:8px;border:1px solid #ffffff2e;background:#0d2c35;font-size:15px;line-height:1.35}
+.nocap .nc-options button:hover:not(:disabled){background:#15404a;border-color:#2ad3ab88}
+.nocap .nc-options button:disabled{cursor:default;opacity:.62}
+.nocap .nc-options button.right{opacity:1;background:#0f4a40;border-color:#38d6a0}
+.nocap .nc-options button.wrong{opacity:1;background:#4a1f1a;border-color:#ff8f7a}
+.nc-why{margin-top:16px;padding:12px 15px;border-radius:8px;border:1px solid #38d6a066;background:#0f4a4066}
+.nc-why.no{border-color:#ff8f7a66;background:#4a1f1a66}
+.nc-why b{font:700 14px/1.2 Poppins,sans-serif}
+.nc-why p{margin:6px 0 0;font-size:14px;line-height:1.45;color:#d9edf0}
+.nc-result{position:relative;width:min(760px,calc(100vw - 28px))}
+.nc-result.fail{border-left-color:#ff8f7a}
+.nc-grade{position:absolute;right:26px;top:12px;font:700 clamp(92px,14vw,150px)/1 Poppins,sans-serif;color:#f4a03a;transform:skewX(-9deg);text-shadow:0 0 44px #f4a03a66;animation:nc-stamp .5s cubic-bezier(.2,1.4,.3,1) .15s both}
+.nc-result.fail .nc-grade{color:#ff8f7a;text-shadow:0 0 44px #ff8f7a55}
+@keyframes nc-stamp{from{opacity:0;transform:skewX(-9deg) scale(2.1)}}
+.nc-result h2,.nc-result .nc-sub,.nc-result .nc-kicker{max-width:calc(100% - 150px);display:block}
+.nc-stats{margin-top:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.nc-stats div{padding:11px 12px;border-radius:8px;background:#0b272f;border:1px solid #ffffff1a}
+.nc-stats b{display:block;font:700 22px/1 Poppins,sans-serif}
+.nc-stats span{display:block;margin-top:5px;font-size:11px;color:#8fabb1}
+.nc-review{margin:16px 0 0;padding:0 4px 0 0;list-style:none;display:grid;gap:5px;max-height:30dvh;overflow-y:auto;scrollbar-width:thin}
+.nc-review li{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 10px;border-radius:6px;background:#0b272f99;border-left:3px solid #38d6a0}
+.nc-review li.part{border-left-color:#f4a03a}.nc-review li.no{border-left-color:#ff8f7a}
+.nc-review span{font:700 9.5px/1 Poppins,sans-serif;letter-spacing:.12em;color:#7f9aa2;padding-top:4px}
+.nc-review b{font-size:13.5px;font-weight:600;line-height:1.35}
+.nc-review p{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:#a9c4c8}
+.nc-review p i{color:#7ff0c4;font-style:normal;font-weight:700}
+.nc-review em{font:700 13px/1.4 Poppins,sans-serif;font-style:normal;color:#9bbcc3}
+.nc-card .nc-note{margin-top:14px;max-width:none}
+
+/* -------------------------------------------------------------- HUD */
+.nocap-hud{position:absolute;inset:0;z-index:6;pointer-events:none;color:#eaf4f3;font-family:'DM Sans',system-ui,sans-serif}
+.nocap-hud[hidden]{display:none}
+.nocap-hud button{pointer-events:auto;font:inherit;color:inherit;cursor:pointer}
+.nh-obj{position:absolute;top:18px;left:20px;width:min(430px,calc(100% - 230px));padding:12px 16px 12px;background:linear-gradient(90deg,#041217f0,#041217a8);border-left:4px solid #f4a03a;border-radius:2px 10px 10px 2px}
+.nh-chip{display:block;font-size:10.5px;letter-spacing:.2em;font-weight:700;color:#2ad3ab}
+.nh-say{display:block;margin-top:5px;font:700 clamp(17px,2vw,23px)/1.15 Poppins,sans-serif;text-wrap:balance}
+.nh-sub{display:block;margin-top:4px;font-size:13.5px;line-height:1.35;color:#c5dde1}
+.nh-pips{margin-top:9px;display:flex;gap:4px}
+.nh-pips i{flex:1;max-width:34px;height:5px;border-radius:2px;background:#ffffff26}
+.nh-pips i.now{background:#f4a03a;box-shadow:0 0 10px #f4a03a}
+.nh-pips i.ok{background:#38d6a0}.nh-pips i.part{background:#c9a24a}.nh-pips i.no{background:#ff8f7a}.nh-pips i.skip{opacity:.3}
+.nh-top{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;gap:2px;font:700 17px/1 Poppins,sans-serif}
+.nh-top span{padding:9px 14px;background:#041217e0}
+.nh-clock{border-radius:8px 0 0 8px;font-variant-numeric:tabular-nums}
+.nh-clock.late{color:#ffb2a3}
+.nh-xp{border-radius:0 8px 8px 0;color:#f4a03a}
+.nh-arrow{position:absolute;top:66px;left:50%;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:#041217d6;border:1px solid #f4a03a88;display:grid;place-items:center}
+.nh-arrow[hidden]{display:none}
+.nh-arrow svg{width:26px;height:26px;fill:#f4a03a;transition:transform .12s linear}
+.nh-btns{position:absolute;top:204px;right:19px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.nh-btns button{display:flex;align-items:center;gap:8px;padding:8px 11px;min-height:38px;border-radius:7px;border:1px solid #ffffff2e;background:#041217d6;font-size:12.5px;font-weight:650}
+.nh-btns button:hover{background:#12333c}
+.nh-prompt{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);min-width:230px;padding:10px 16px 11px;text-align:center;background:#041217e6;border:1px solid #ffffff2e;border-radius:9px;font:600 13.5px/1.2 'DM Sans',sans-serif;color:#b9d0d5;white-space:nowrap}
+.nh-prompt[hidden]{display:none}
+.nh-prompt.live{border-color:#f4a03a;color:#fff;box-shadow:0 0 22px #f4a03a55}
+.nh-prompt i{display:block;margin-top:8px;height:6px;border-radius:3px;background:#ffffff24;overflow:hidden}
+.nh-prompt i[hidden]{display:none}
+.nh-prompt u{display:block;height:100%;width:0;background:#f4a03a}
+.nh-pop{position:absolute;left:50%;top:27%;transform:translateX(-50%);width:min(520px,calc(100% - 28px));display:grid;justify-items:center}
+.nh-pop .pop{padding:10px 18px;border-radius:8px;background:#041217ec;border:1px solid #ffffff2e;text-align:center;animation:nc-pop 3.2s ease both}
+.nh-pop .pop.ok{border-color:#38d6a0}.nh-pop .pop.bad{border-color:#ff8f7a}
+.nh-pop b{display:block;font:700 16px/1.25 Poppins,sans-serif}
+.nh-pop span{display:block;margin-top:3px;font-size:12.5px;font-weight:700;letter-spacing:.08em;color:#f4a03a}
+.nh-pop .bad span{color:#ffb2a3}
+@keyframes nc-pop{0%{opacity:0;transform:translateY(12px) scale(.96)}8%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+.nh-banner{position:absolute;left:0;right:0;top:36%;padding:16px 20px 18px;text-align:center;background:linear-gradient(90deg,transparent,#041217f2 22%,#041217f2 78%,transparent);animation:nc-banner 2.6s ease both}
+.nh-banner[hidden]{display:none}
+.nh-banner span{display:block;font-size:12px;letter-spacing:.42em;font-weight:700;color:#2ad3ab}
+.nh-banner b{display:block;margin-top:6px;font:700 clamp(34px,6vw,72px)/1 Poppins,sans-serif;text-transform:uppercase;transform:skewX(-8deg)}
+@keyframes nc-banner{0%{opacity:0;clip-path:inset(0 50%)}14%{opacity:1;clip-path:inset(0)}80%{opacity:1}100%{opacity:0}}
+.nh-act{position:absolute;right:18px;bottom:208px;width:84px;height:84px;border-radius:50%;border:2px solid #ffd27a;background:#f4a03ae6;color:#06181e!important;font:700 14px/1 Poppins,sans-serif!important;letter-spacing:.1em;touch-action:none;display:none}
+@media(pointer:coarse){.nh-act:not([hidden]){display:block}}
+
+/* ----------------------------------------------- Home page entry card */
+.hub-nocap{position:relative;overflow:hidden;margin:0 0 22px;padding:26px 28px;border-radius:14px;border:1px solid #f4a03a66;background:linear-gradient(105deg,#06181e 0%,#0c2f33 55%,#3a2a12 100%);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+.hub-nocap span{font-size:11px;letter-spacing:.3em;font-weight:700;color:#2ad3ab}
+.hub-nocap h2{margin:6px 0 0;font:700 clamp(40px,6vw,74px)/.9 Poppins,sans-serif;letter-spacing:-.03em;transform:skewX(-9deg);transform-origin:left;color:#fff}
+.hub-nocap h2 b{color:#f4a03a;font-weight:700}
+.hub-nocap p{margin:12px 0 0;max-width:560px;font-size:15px;line-height:1.45;color:#cfe5e9}
+.hub .hub-nocap button{padding:16px 30px;font:700 16px/1 Poppins,sans-serif;letter-spacing:.18em;color:#06181e;background:#f4a03a;border:0;cursor:pointer;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.hub .hub-nocap button:hover{background:#ffc169}
+
+/* ------------------------------------------------------ small screens */
+@media(max-width:860px){
+  .nc-title{padding:8vh 20px;background:linear-gradient(180deg,#03101ad9 0%,#04121780 55%,#03101ad9 100%);justify-content:flex-end}
+  .nc-select{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;padding:5vh 0 0}
+  .nc-bar{padding:10px 14px 8px}
+  .nc-roster{grid-column:1;grid-row:2;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:4px 14px 10px;background:none;scroll-snap-type:x proximity}
+  .nocap .nc-roster button{grid-template-columns:auto auto;min-width:max-content;scroll-snap-align:center;background:#06181ed9}
+  .nocap .nc-roster button.on{transform:none}
+  .nc-roster i{display:none}
+  .nc-role{grid-column:1;grid-row:4;margin:0;max-height:54dvh;border-radius:14px 14px 0 0;padding:16px 16px 20px}
+  .nc-keys{display:none}
+  .nc-card{padding:20px 18px}
+  .nc-stats{grid-template-columns:repeat(2,1fr)}
+  .nc-grade{right:14px;top:8px}
+  .nc-rules li{grid-template-columns:64px minmax(0,1fr)}
+  .nh-obj{top:12px;left:12px;width:calc(100% - 150px);padding:9px 11px}
+  .nh-top{top:auto;bottom:74px;font-size:14px}
+  .nh-arrow{top:auto;bottom:118px}
+  .nh-btns{top:140px;right:12px}
+  .nh-btns kbd{display:none}
+  .nh-prompt{bottom:262px;min-width:0;white-space:normal;max-width:calc(100% - 40px)}
+  /* Beside walk mode's Jump and Run buttons, not on top of them. */
+  .nh-act{right:96px;bottom:150px;width:76px;height:76px}
+  .hub-nocap{grid-template-columns:minmax(0,1fr);padding:20px}
+}
+@media(prefers-reduced-motion:reduce){
+  .nocap .nc-start,.nc-card,.nc-grade,.nh-pop .pop,.nh-banner{animation:none}
+  .nocap-fx::before,.nocap-fx::after,.nocap .nc-roster button{transition:none}
+}

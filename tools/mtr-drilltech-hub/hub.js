@@ -58,6 +58,11 @@ function homePage() {
     <h1>Learn the rig, system by system.</h1>
     <p class="hub-lead">${MODELS.length} rig models · ${total} equipment assemblies · 3 operation replays. Pick where to start.</p>
 
+    <section class="hub-nocap" aria-label="NO CAP, the crew game">
+      <div><span>NEW · HWU CREW MODE</span><h2>NO <b>CAP</b></h2><p>Pick your character from the plug and abandonment crew, from the OIM to the roustabout, and play their missions on foot. Everyone starts with Day One: name the basic components and know the everyday HSE rules.</p></div>
+      <button type="button" data-nocap="1">PLAY</button>
+    </section>
+
     <section class="hub-block">
       <header><h2>Rigs and units</h2><p>Open a model in 3D. Orbit it, isolate a system, look inside an assembly or build it up part by part.</p></header>
       <div class="hub-rigs">${rigs}</div>
@@ -227,7 +232,7 @@ async function openModel(model, then) {
 }
 
 function onClick(e) {
-  const t = e.target.closest('[data-go],[data-open-model],[data-live],[data-walk],[data-cat-model],[data-cat-system],[data-cat-record],[data-show3d],[data-bench-id],[data-missions-model],[data-sheets]');
+  const t = e.target.closest('[data-go],[data-open-model],[data-live],[data-walk],[data-cat-model],[data-cat-system],[data-cat-record],[data-show3d],[data-bench-id],[data-missions-model],[data-sheets],[data-nocap]');
   if (!t) return;
   const d = t.dataset;
   if (d.go) show(d.go);
@@ -241,6 +246,7 @@ function onClick(e) {
   else if (d.benchId) openModel(d.benchModel, () => { explorer.selectComponent(d.benchId); window.mtrBench?.open(d.benchId); });
   else if (d.missionsModel) openModel(d.missionsModel, () => window.mtrMissions?.open());
   else if (d.sheets) window.mtrSheets?.open(d.sheets);
+  else if (d.nocap) window.mtrGame?.open();
 }
 
 function fromAddress() {
