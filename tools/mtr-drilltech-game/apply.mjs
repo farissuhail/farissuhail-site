@@ -7,7 +7,7 @@
  *
  *   node tools/mtr-drilltech-game/apply.mjs            (defaults to ./mtr-drilltech)
  *
- * Nothing in the upstream app is patched: the layer is two modules, their
+ * Nothing in the upstream app is patched: the layer is three modules, their
  * styles and one script tag.
  */
 import { cp, readFile, writeFile } from 'node:fs/promises';
@@ -41,6 +41,7 @@ export async function applyGame(target) {
 
   await cp(path.join(HERE, 'game.js'), file('game.js'));
   await cp(path.join(HERE, 'game-data.js'), file('game-data.js'));
+  await cp(path.join(HERE, 'part-view.js'), file('part-view.js'));   // the 3D view on the card that follows a tag
   // Key art for the player sign-in and pass pages, made from the game's own models:
   // the unit as a line drawing (gaming-bg.jpg) and three of the crew as cut-outs (gaming-crew.webp).
   for (const art of ['gaming-bg.jpg', 'gaming-crew.webp']) await cp(path.join(HERE, art), file('assets/' + art));

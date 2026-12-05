@@ -12,14 +12,18 @@
  *   ask   walk to the beacon and answer a question
  *   hold  walk to the beacon and hold the action key to carry out a check
  *
+ * A correct tag brings the assembly up on a card: a 3D view of it on its own
+ * (part-view.js) and what its equipment record says, with the clock stopped.
+ *
  * It runs on walk mode's public hooks (window.mtrWalk): the character's
  * colours, a showcase camera for the title and crew screens, the inspect
  * action for tagging, and the key hook, because walk mode takes every key.
  *
  * Test hook: window.mtrGame.{open, close, pick, mission, brief, start, tagNow,
- * arrive, answer, next, holdFor, hint, pause, resume, tick, reset, state}.
+ * cardNext, partMode, arrive, answer, next, holdFor, hint, pause, resume, tick, reset, state}.
  */
 import { GAME, NOTE, SQUADS, DAY_ONE, ROLES } from './game-data.js';
+import { createPartView } from './part-view.js';
 
 const $ = (s, root = document) => root.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -48,6 +52,7 @@ const TALK_SEC = 4.2;   // one line from the deck lead   // time of day and weat
 const G = {
   state: 'off', el: null, view: null, hud: null, role: 0, pick: 0, run: null, result: null,
   raf: 0, last: 0, t: 0, beacon: null, base: null, show: null, holding: false, opening: false, prev: null, ac: null,
+  card: null, part: null, drawn: 'shaded', warm: 0,
 };
 
 const scene = () => window.__mtrScene;
@@ -138,7 +143,7 @@ function build() {
 
 function setState(state) {
   G.state = state;
-  const playing = state === 'play' || state === 'ask' || state === 'pause';
+  const playing = state === 'play' || state === 'ask' || state === 'card' || state === 'pause';
   document.body.classList.toggle('nocap-play', playing);
   G.el.dataset.state = state;
   G.el.hidden = state === 'off';
@@ -150,8 +155,9 @@ function setState(state) {
 }
 
 function render() {
-  const html = { title: titleView, select: selectView, brief: briefView, ask: askView, pause: pauseView, result: resultView }[G.state]?.() ?? '';
+  const html = { title: titleView, select: selectView, brief: briefView, ask: askView, card: cardView, pause: pauseView, result: resultView }[G.state]?.() ?? '';
   G.view.innerHTML = html;
+  if (G.state === 'card') mountPart();
   // A question takes the focus itself, not its first option: Enter must not answer by accident.
   (G.view.querySelector('[data-focus]') || G.view.querySelector('button'))?.focus({ preventScroll: true });
 }
@@ -211,7 +217,7 @@ function briefView() {
       ? (S.inducted ? 'Re-induction for a new character: a shorter draw from the same components and the same rules.' : 'Before anyone works on the unit: name the basic components, then show you know the everyday rules.')
       : esc(role.line)}</p>
     <ul class="nc-rules">
-      <li><b>TAG</b><span>No beacon. Find the equipment, aim at it and press <kbd>E</kbd>. A wrong tag costs XP.</span></li>
+      <li><b>TAG</b><span>No beacon. Find the equipment, aim at it and press <kbd>E</kbd>. A wrong tag costs XP; a right one brings the equipment up on a card.</span></li>
       <li><b>BEACON</b><span>Walk to the amber beam. Some stations ask a question; the clock stops while you answer.</span></li>
       <li><b>HOLD</b><span>At a check, hold <kbd>E</kbd> until the bar fills.</span></li>
     </ul>
@@ -231,6 +237,70 @@ function askView() {
     <h2>${esc(s.q)}</h2>
     <div class="nc-options">${options}</div>${verdict}
   </section>`;
+}
+
+/** How the explorer names the unit's systems. */
+const SYSTEMS = { SS: 'Structure & Access', HY: 'Hydraulic Lift & Slips', WC: 'Well Control', PS: 'Hydraulic Power & Control', DS: 'Tubulars & Handling' };
+
+/** After a correct tag: the assembly on its own, and what its equipment record says about it. */
+function cardView() {
+  const k = G.card, r = G.run;
+  const c = kit()?.components.find((x) => x.id === k.id) || { id: k.id, name: k.id };
+  const chips = (list, cls = '') => (list?.length ? `<ul class="nc-chips ${cls}">${list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '');
+  const part = (head, body) => (body ? `<h3>${head}</h3>${body}` : '');
+  const drawn = G.drawn || 'shaded';
+  return `<section class="nc-card nc-part" aria-label="${esc(c.name)}">
+    <div class="nc-part-view">
+      <span class="nc-part-tag">3D VIEW<small>Drag to turn · scroll to zoom</small></span>
+      <div class="nc-part-modes" role="group" aria-label="How the model is drawn"><button type="button" class="${drawn === 'shaded' ? 'on' : ''}" data-g-part="shaded">Model</button><button type="button" class="${drawn === 'lines' ? 'on' : ''}" data-g-part="lines">Line drawing</button></div>
+      <p class="nc-part-foot">Illustrative model · generic training geometry</p>
+    </div>
+    <div class="nc-part-info">
+      <div class="nc-part-text">
+        <span class="nc-kicker">TAGGED · OBJECTIVE ${r.i + 1} OF ${r.steps.length}</span>
+        <h2>${esc(c.name)}</h2>
+        <p class="nc-part-id">${c.code ? `<code>${esc(c.code)}</code>` : ''}${SYSTEMS[c.system] ? `<span>${esc(SYSTEMS[c.system])}</span>` : ''}<b>+${k.xp} XP${k.clean ? ' · CLEAN' : ''}</b></p>
+        ${part('What it does', c.summary && `<p class="lead">${esc(c.summary)}</p>`)}
+        ${part('Engineering note', c.engineering && `<p>${esc(c.engineering)}</p>`)}
+        ${part('Where it sits', c.location && `<p>${esc(c.location)}</p>`)}
+        ${part('Watch out for', chips(c.hazards, 'warn'))}
+        ${part('Works with', chips((c.connections || []).map(nameOf)))}
+        <p class="nc-note">${esc(NOTE)}</p>
+      </div>
+      <footer><button type="button" class="primary" data-g="card-next" data-focus>Continue</button><span class="nc-part-hint">The clock is stopped<i> · <kbd>Enter</kbd></i></span></footer>
+    </div>
+  </section>`;
+}
+
+/**
+ * Put the 3D view into the card that was just drawn. One view serves every card of a visit:
+ * its shaders are built once, and left idle between cards it costs the game nothing measurable.
+ */
+function mountPart() {
+  const host = $('.nc-part-view', G.view);
+  if (!host) return;
+  if (!G.part) { try { G.part = createPartView(kit()); } catch { G.part = null; } }
+  G.part?.mode(G.drawn || 'shaded');
+  if (G.part?.show(G.card.id)) host.prepend(G.part.canvas);
+  else host.classList.add('none');
+}
+
+function dropPart() { clearTimeout(G.warm); G.part?.dispose(); G.part = null; }
+
+function partMode(name) {
+  if (G.state !== 'card' || !G.part) return;
+  const now = G.drawn = G.part.mode(name);
+  for (const b of G.view.querySelectorAll('[data-g-part]')) b.classList.toggle('on', b.dataset.gPart === now);
+}
+
+function cardNext() {
+  if (G.state !== 'card' || !G.run) return;
+  const k = G.card;
+  G.card = null;
+  setState('play');
+  G.last = performance.now();
+  pop(`${nameOf(k.id)}: tagged`, 'ok', `+${k.xp} XP${k.clean ? ' · CLEAN' : ''}`);
+  advance();
 }
 
 function pauseView() {
@@ -317,7 +387,8 @@ function close(keepAddress) {
   if (G.state === 'off') return;
   cancelAnimationFrame(G.raf);
   removeBeacon();
-  G.run = null;
+  G.run = null; G.card = null;
+  dropPart();
   const w = walk();
   if (w) {
     if (G.prev) { w.onKey = G.prev.onKey; w.onInspect = G.prev.onInspect; w.onOverboard = G.prev.onOverboard; }
@@ -408,6 +479,13 @@ function start() {
     : [`${m.title}. Your job card is top left.`, 'Work it top to bottom and finish each check before you move on.', 'Need the way? Press N and follow the marks.']);
   advance();
   G.last = performance.now();
+  // The card's 3D view is made under the opening banner, on the first assembly to be tagged,
+  // so that its shaders are built before the first card needs them.
+  clearTimeout(G.warm);
+  G.warm = setTimeout(() => {
+    if (G.state !== 'play' || !G.run) return;
+    try { G.part ||= createPartView(kit()); G.part?.show(G.run.steps.find((x) => x.k === 'tag' && !x.done)?.at); } catch { /* the card says so when there is no view */ }
+  }, 900);
   return true;
 }
 
@@ -456,6 +534,7 @@ function frame(now) {
   const dt = Math.min(0.25, (now - G.last) / 1000);
   G.last = now; G.t += dt;
   if (G.state === 'play') tick(dt);
+  else if (G.state === 'card') { G.card.t += dt; G.part?.frame(dt); }
   else showcase();
 }
 
@@ -542,9 +621,11 @@ function onInspect(nearId) {
   if (nearId === s.at || (inReach && (!nearId || s.hinted))) {
     s.xp = s.hinted ? 40 : Math.max(25, STEP_XP - 25 * s.strikes);
     s.done = true; s.ok = !s.hinted && !s.strikes;
-    pop(`${nameOf(s.at)}: tagged`, 'ok', `+${s.xp} XP${s.ok ? ' · CLEAN' : ''}`);
     sfx('ok');
-    advance();
+    // The assembly comes up on a card before the job moves on; the clock waits.
+    removeBeacon(); walk().mark(null); window.mtrSim?.guide(null);
+    G.card = { id: s.at, xp: s.xp, clean: s.ok, t: 0 };
+    setState('card');
   } else if (nearId) {
     s.strikes += 1;
     pop(`Not it. That is the ${nameOf(nearId)}.`, 'bad', '-25 XP');
@@ -736,6 +817,7 @@ function onClick(e) {
   if (d.gRole) pickRole(+d.gRole);
   else if (d.gMission) pickMission(+d.gMission);
   else if (d.gAnswer) answer(+d.gAnswer);
+  else if (d.gPart) partMode(d.gPart);
   else if (d.g) command(d.g);
   if (t.closest('.nocap-hud')) t.blur();
 }
@@ -748,6 +830,7 @@ function command(name) {
   else if (name === 'restart') { const from = G.run || G.result; if (from) { G.role = from.role; G.pick = from.mission; } start(); }
   else if (name === 'next-mission') { G.pick = Math.min(G.result.mission + 1, missionsOf(ROLES[G.role]).length - 1); toBase(); setState('brief'); }
   else if (name === 'next') next();
+  else if (name === 'card-next') cardNext();
   else if (name === 'hint') hint();
   else if (name === 'view') { if (G.state === 'play') walk()?.act('view'); }
   else if (name === 'guide') guide();
@@ -788,6 +871,7 @@ function onKey(e, key) {
     const s = G.run.steps[G.run.i];
     if ('123'.includes(key) && key.length === 1 && s.given == null) answer(+key - 1);
     else if (enter && s.given != null) next();
+  } else if (G.state === 'card') { if ((enter || key === 'e' || key === 'escape') && G.card.t > 0.5) cardNext();   // not on the key that tagged it
   } else if (G.state === 'pause') { if (enter || key === 'escape') resume(); }
   else if (G.state === 'result') { if (enter) command(G.result.pass && G.result.mission + 1 < missionsOf(ROLES[G.role]).length ? 'next-mission' : 'restart'); else if (key === 'escape') toCrew(); }
   return true;
@@ -814,6 +898,7 @@ window.mtrGame = {
   mission: (i) => pickMission(i),
   screen(name) { if (G.state !== 'off' && ['title', 'select', 'brief'].includes(name)) { if (name === 'brief') setState('brief'); else command(name === 'select' ? 'crew' : 'title'); } },
   tagNow: (id) => onInspect(id ?? G.run?.steps[G.run.i]?.at),
+  cardNext, partMode, get part() { return G.part?.state || null; }, partTurn: (yaw, tilt) => G.part?.turn(yaw, tilt),
   guide, talkNext, get talking() { return G.talk ? G.talk.lines[G.talk.i] : null; },
   holdFor(sec = HOLD_SEC + 0.1) { G.holding = true; tick(0); tick(sec); G.holding = false; },
   reset() { S = { v: 1, inducted: false, sound: S.sound, last: ROLES[0].id, roles: {} }; save(); },
@@ -821,7 +906,7 @@ window.mtrGame = {
   get state() {
     const r = G.run, s = r?.steps[r.i];
     return {
-      screen: G.state, role: ROLES[G.role].id, pick: G.pick, inducted: S.inducted, gold: !!S.gold, sound: S.sound, result: G.result && { ...G.result, steps: undefined },
+      screen: G.state, role: ROLES[G.role].id, pick: G.pick, inducted: S.inducted, gold: !!S.gold, card: G.card && { id: G.card.id, xp: G.card.xp, clean: G.card.clean }, sound: S.sound, result: G.result && { ...G.result, steps: undefined },
       run: r && { mission: r.m.id, i: r.i, steps: r.steps.length, kind: s?.k, at: s?.at, correct: s?.correct ?? null, given: s?.given ?? null, hinted: !!s?.hinted, strikes: s?.strikes || 0,
         elapsed: r.elapsed, dist: r.dist, inReach: !!r.inReach, held: r.held, need: HOLD_SEC, beacon: !!G.beacon?.parent, xp: r.steps.reduce((n, x) => n + x.xp, 0), skipped: r.skipped, list: r.steps.map((x) => [x.k, x.at]) },
     };

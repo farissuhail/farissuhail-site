@@ -583,7 +583,7 @@ body.nocap-on .crew-hud :is(.walk-status,.walk-brief-open,.walk-prompt,.walk-key
 .nocap-fx::before,.nocap-fx::after{content:"";position:absolute;left:0;right:0;height:6vh;background:#020a0d;transition:height .5s cubic-bezier(.2,.8,.2,1)}
 .nocap-fx::before{top:0}.nocap-fx::after{bottom:0}
 .nocap[data-state="play"] .nocap-fx::before,.nocap[data-state="play"] .nocap-fx::after{height:0}
-.nocap:is([data-state="ask"],[data-state="pause"],[data-state="brief"],[data-state="result"]) .nocap-fx{background:#041217c7;backdrop-filter:blur(3px)}
+.nocap:is([data-state="ask"],[data-state="card"],[data-state="pause"],[data-state="brief"],[data-state="result"]) .nocap-fx{background:#041217c7;backdrop-filter:blur(3px)}
 .nocap-view{position:relative;min-height:0;overflow:hidden;display:grid}
 
 /* ------------------------------------------------------------ title */
@@ -697,6 +697,37 @@ body.nocap-on .crew-hud :is(.walk-status,.walk-brief-open,.walk-prompt,.walk-key
 .nc-review em{font:700 13px/1.4 Poppins,sans-serif;font-style:normal;color:#9bbcc3}
 .nc-card .nc-note{margin-top:14px;max-width:none}
 
+/* ------------------------------------ the component card that follows a tag */
+.nc-card.nc-part{width:min(1060px,calc(100vw - 28px));height:min(720px,calc(100dvh - 14vh));max-height:none;padding:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);border-left-color:#2ad3ab}
+.nc-part-view{position:relative;min-width:0;min-height:0;overflow:hidden;border-right:1px solid #ffffff1f;background:radial-gradient(ellipse at 50% 60%,#16525a 0%,#0a2f37 52%,#051c22 100%)}
+.nc-part-view::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#8ff5dd14 1px,transparent 1px),linear-gradient(90deg,#8ff5dd14 1px,transparent 1px);background-size:32px 32px;mask-image:radial-gradient(ellipse at 50% 55%,#000 30%,transparent 92%)}
+.nc-part-view.none::after{content:"The 3D view is not available on this device.";position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-size:14px;color:#9fb8bb}
+.nc-part-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity .35s}
+.nc-part-canvas.ready{opacity:1}
+.nc-part-canvas:active{cursor:grabbing}
+.nc-part-tag{position:absolute;left:18px;top:16px;pointer-events:none;font:700 11px/1 Poppins,sans-serif;letter-spacing:.24em;color:#8ff5dd}
+.nc-part-tag small{display:block;margin-top:7px;font:500 11.5px/1.2 'DM Sans',sans-serif;letter-spacing:.01em;color:#9fb8bb}
+.nc-part-modes{position:absolute;right:14px;top:12px;display:flex;border:1px solid #ffffff2e;border-radius:7px;overflow:hidden;background:#06181ecc}
+.nocap .nc-part-modes button{padding:8px 12px;min-height:34px;border:0;border-radius:0;background:none;font-size:12px;font-weight:650;color:#c5dde1}
+.nocap .nc-part-modes button:hover{background:#15404a}
+.nocap .nc-part-modes button.on{background:#2ad3ab;color:#06181e}
+.nc-part-foot{position:absolute;left:18px;right:18px;bottom:12px;margin:0;pointer-events:none;font-size:11px;letter-spacing:.04em;color:#86a3a8}
+.nc-part-info{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.nc-part-text{min-height:0;overflow-y:auto;scrollbar-width:thin;padding:24px 26px 30px;mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
+.nc-card.nc-part h2{font-size:clamp(22px,2.3vw,30px);line-height:1.12}
+.nc-part-id{margin:11px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:#b9d0d5}
+.nc-part-id code{padding:5px 8px;border-radius:4px;border:1px solid #2ad3ab66;background:#0d3a41;font:700 12px/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.06em;color:#8ff5dd}
+.nc-part-id b{margin-left:auto;font:700 12px/1 Poppins,sans-serif;letter-spacing:.1em;color:#38d6a0}
+.nc-part-text h3{margin:17px 0 0;font:700 10.5px/1 Poppins,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f4a03a}
+.nc-part-text h3+p{margin:7px 0 0;font-size:14px;line-height:1.5;color:#c5dde1}
+.nc-part-text h3+p.lead{font-size:16px;line-height:1.45;color:#fff}
+.nc-chips{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.nc-chips li{padding:5px 10px;border-radius:999px;border:1px solid #ffffff2e;background:#0d2c35;font-size:12.5px;line-height:1.3;color:#d9edf0}
+.nc-chips.warn li{border-color:#f4a03a70;background:#3b2a1280;color:#ffdca6}
+.nc-card.nc-part footer{margin:0;padding:14px 26px 18px;align-items:center;border-top:1px solid #ffffff1f;background:#06181e99}
+.nc-part-hint{font-size:12.5px;color:#8fabb1}
+.nc-part-hint i{font-style:normal}
+
 /* -------------------------------------------------------------- HUD */
 .nocap-hud{position:absolute;inset:0;z-index:6;pointer-events:none;color:#eaf4f3;font-family:'DM Sans',system-ui,sans-serif}
 .nocap-hud[hidden]{display:none}
@@ -791,6 +822,13 @@ body.nocap-on .crew-hud :is(.walk-status,.walk-brief-open,.walk-prompt,.walk-key
   .nc-role{grid-column:1;grid-row:4;margin:0;max-height:54dvh;border-radius:14px 14px 0 0;padding:16px 16px 20px}
   .nc-keys{display:none}
   .nc-card{padding:20px 18px}
+  .nc-card.nc-part{width:calc(100vw - 20px);height:calc(100dvh - 9vh);grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(180px,34dvh) minmax(0,1fr);padding:0}
+  .nc-part-view{border-right:0;border-bottom:1px solid #ffffff1f}
+  .nc-part-tag small{display:none}
+  .nc-part-foot{font-size:10.5px}
+  .nc-part-text{padding:16px 16px 30px}
+  .nc-card.nc-part footer{padding:12px 16px 14px}
+  .nc-part-hint i{display:none}
   .nc-stats{grid-template-columns:repeat(2,1fr)}
   .nc-grade{right:14px;top:8px}
   .nc-rules li{grid-template-columns:64px minmax(0,1fr)}
@@ -813,5 +851,5 @@ body.nocap-on .crew-hud :is(.walk-status,.walk-brief-open,.walk-prompt,.walk-key
 }
 @media(prefers-reduced-motion:reduce){
   .nocap .nc-start,.nc-card,.nc-grade,.nh-pop .pop,.nh-banner{animation:none}
-  .nocap-fx::before,.nocap-fx::after,.nocap .nc-roster button{transition:none}
+  .nocap-fx::before,.nocap-fx::after,.nocap .nc-roster button,.nc-part-canvas{transition:none}
 }
