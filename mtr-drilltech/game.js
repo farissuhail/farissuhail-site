@@ -40,6 +40,9 @@ const HOLD_SEC = 2.2;    // how long a check is held
 const STEP_XP = 100;
 const PASS = 0.6;        // share of the mission's XP that unlocks the next one
 const RANKS = ['ROOKIE', 'LOCKED IN', 'SOLID', 'LEGEND'];
+const TIMES = ['dawn', 'gold', 'storm'];
+const GUIDE_SEC = 15;   // how long the marks on the deck stay
+const TALK_SEC = 4.2;   // one line from the deck lead   // time of day and weather, by mission (tools/mtr-drilltech-sim)
 
 const G = {
   state: 'off', el: null, view: null, hud: null, role: 0, pick: 0, run: null, result: null,
@@ -112,14 +115,16 @@ function build() {
   hud.className = 'nocap-hud';
   hud.hidden = true;
   hud.innerHTML = `
-    <div class="nh-obj"><span class="nh-chip"></span><b class="nh-say"></b><small class="nh-sub"></small><div class="nh-pips" aria-hidden="true"></div></div>
-    <div class="nh-top"><span class="nh-clock">0:00</span><span class="nh-xp">0 XP</span></div>
+    <div class="nh-obj"><span class="nh-chip"></span><b class="nh-say"></b><small class="nh-sub"></small><ol class="nh-list" aria-label="Job steps"></ol><div class="nh-pips" aria-hidden="true"></div></div>
+    <div class="nh-top"><span class="nh-env"></span><span class="nh-clock">0:00</span><span class="nh-xp">0 XP</span></div>
     <div class="nh-arrow" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M12 3l7 16-7-4-7 4z"/></svg></div>
     <div class="nh-banner" aria-hidden="true" hidden><span></span><b></b></div>
     <div class="nh-pop" role="status" aria-live="polite"></div>
+    <div class="nh-aim" aria-hidden="true"></div>
+    <div class="nh-talk" role="status" aria-live="polite" hidden><b></b><p></p><small><kbd>Enter</kbd> next</small></div>
     <div class="nh-prompt" hidden><span class="nh-prompt-text"></span><i><u></u></i></div>
     <button type="button" class="nh-act" hidden>HOLD</button>
-    <div class="nh-btns"><button type="button" data-g="hint">Hint<kbd>H</kbd></button><button type="button" data-g="pause">Pause<kbd>Esc</kbd></button></div>`;
+    <div class="nh-btns"><button type="button" data-g="hint">Hint<kbd>H</kbd></button><button type="button" data-g="guide">Guide<kbd>N</kbd></button><button type="button" data-g="view">View<kbd>V</kbd></button><button type="button" data-g="pause">Pause<kbd>Esc</kbd></button></div>`;
   hud.addEventListener('click', onClick);
   const act = $('.nh-act', hud);
   const press = (down) => (e) => { if (act.dataset.mode !== 'hold') return; e.preventDefault(); G.holding = down; };
@@ -138,6 +143,8 @@ function setState(state) {
   G.el.hidden = state === 'off';
   G.hud.hidden = !playing;
   if (state !== 'play') { G.holding = false; walk()?.clearKeys?.(); document.exitPointerLock?.(); }
+  // Between jobs the unit sits at dusk; a job brings its own time of day and weather.
+  if (!playing && state !== 'off') window.mtrSim?.time('dusk');
   render();
 }
 
@@ -287,6 +294,7 @@ async function open() {
     G.role = Math.max(0, ROLES.findIndex((r) => r.id === S.last));
     G.pick = nextMission(ROLES[G.role]);
     walk().outfit(ROLES[G.role].outfit);
+    window.mtrSim?.outfit(ROLES[G.role].outfit);
     toBase();
     G.t = 0; G.last = performance.now();
     cancelAnimationFrame(G.raf); G.raf = requestAnimationFrame(frame);
@@ -329,6 +337,7 @@ function pickRole(i) {
   G.pick = nextMission(role);
   S.last = role.id; save();
   walk()?.outfit(role.outfit);
+  window.mtrSim?.outfit(role.outfit);
   sfx('tick');
   if (G.state === 'select') { render(); $('.nc-roster .on', G.view)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 }
@@ -374,15 +383,26 @@ function start() {
   if (!unlocked(role, G.pick) || !walk()?.state) return false;
   removeBeacon();
   const w = walk();
-  w.pose({ dist: null, shoulder: null, first: false });
+  // A job is worked through your own eyes; V goes back to the chase view.
+  w.pose({ dist: null, shoulder: null, first: true });
   const steps = buildSteps(m);
   // Start away from the first objective, so a mission opens with a walk and not with a question.
   const from = steps[0].at === 'hwu-access' ? 'hwu-tank' : 'hwu-access';
   if (!w.goTo(from)) w.put({ x: G.base.x, y: G.base.y, z: G.base.z }, G.base.face + Math.PI);
   G.run = { m, role: G.role, mission: G.pick, steps, i: -1, elapsed: 0, spot: null, held: 0, overboard: 0, skipped: 0, dist: null, dy: 0 };
   setState('play');
+  // Each job has its own time of day and weather.
+  const time = m === DAY_ONE ? 'dawn' : TIMES[G.pick % TIMES.length];
+  window.mtrSim?.time(time);
+  $('.nh-env', G.hud).textContent = window.mtrSim?.label(time) || '';
   banner(`MISSION ${String(G.pick + 1).padStart(2, '0')}`, m.title);
   sfx('start');
+  // The deck lead meets you where the job starts: turn to face them, and hear them out.
+  const met = window.mtrSim?.greet?.();
+  if (met) { const p = w.state; w.put({ x: p.x, y: p.y, z: p.z }, met.yaw); w.pose({ pitch: -0.04 }); }
+  talk(m === DAY_ONE
+    ? ['Morning. Welcome aboard.', 'Your job card is top left. Walk the unit, name the kit, answer the basics.', 'Lost on deck? Press N and follow the marks.']
+    : [`${m.title}. Your job card is top left.`, 'Work it top to bottom and finish each check before you move on.', 'Need the way? Press N and follow the marks.']);
   advance();
   G.last = performance.now();
   return true;
@@ -391,6 +411,7 @@ function start() {
 function advance() {
   const r = G.run;
   removeBeacon();
+  window.mtrSim?.guide(null);
   walk().mark(null);
   r.i += 1; r.held = 0; r.dist = null;
   while (r.i < r.steps.length) {
@@ -452,12 +473,16 @@ function tick(dt = 0) {
   const w = walk()?.state;
   if (!w) { close(); return; }
   r.elapsed += dt;
+  if (G.talk && r.elapsed > 2.4) { if (!G.talk.on) { G.talk.on = true; paintTalk(); } G.talk.t += dt; if (G.talk.t > TALK_SEC) talkNext(); }
   const s = r.steps[r.i];
   const dx = r.spot.x - w.x, dz = r.spot.z - w.z;
   r.dist = Math.hypot(dx, dz); r.dy = r.spot.y - w.y;
   r.near = w.near;
   r.inReach = r.dist <= REACH && Math.abs(r.dy) <= REACH_UP;
-  if (G.beacon) G.beacon.children[0].material.opacity = 0.3 + 0.18 * Math.sin(r.elapsed * 4);
+  if (G.beacon) {
+    G.beacon.children[0].material.opacity = 0.3 + 0.18 * Math.sin(r.elapsed * 4);
+    G.beacon.children[0].visible = !(r.inReach && w.firstPerson);   // standing in the beam, through your own eyes, it would tint everything
+  }
   if (s.k === 'ask' && r.inReach && r.elapsed > 1.5) { arrive(); return; }   // not under the opening banner
   if (s.k === 'hold') {
     if (r.inReach && G.holding) { r.held += dt; if (r.held >= HOLD_SEC) { completeHold(); return; } }
@@ -539,7 +564,7 @@ function hint(auto) {
   const r = G.run;
   if (!r || G.state !== 'play') return;
   const s = r.steps[r.i];
-  if (s.k !== 'tag') { pop('Follow the amber beam. Level buttons move you between decks.', 'info'); return; }
+  if (s.k !== 'tag') { pop('Follow the amber beam, or press N for marks on the deck.', 'info'); return; }
   if (s.hinted) return;
   s.hinted = true;
   placeBeacon(r.spot); walk().mark(s.at);
@@ -547,9 +572,35 @@ function hint(auto) {
   paintHud();
 }
 
+/** N: marks on the deck from where you stand to the job. Finding a component is still yours to do. */
+function guide() {
+  const r = G.run;
+  if (!r || G.state !== 'play') return;
+  const s = r.steps[r.i];
+  if (s.k === 'tag' && !s.hinted) { pop('Finding it is the job. Press H if you want a hint.', 'info'); return; }
+  if (!window.mtrSim?.guide(r.spot, GUIDE_SEC)) { pop('Follow the amber beam.', 'info'); return; }
+  sfx('tick');
+  pop('Guide marks on.', 'info', `${GUIDE_SEC} SECONDS`);
+}
+
+/* The deck lead's lines, one at a time, under the view. Walking on does not stop them. */
+function talk(lines) { G.talk = lines?.length ? { lines, i: 0, t: 0, on: false } : null; paintTalk(); }
+function talkNext() {
+  const k = G.talk; if (!k) return;
+  k.i += 1; k.t = 0;
+  if (k.i >= k.lines.length) G.talk = null;
+  paintTalk();
+}
+function paintTalk() {
+  const box = $('.nh-talk', G.hud), k = G.talk;
+  box.hidden = !k || !k.on;
+  if (k) { $('b', box).textContent = 'DECK LEAD'; $('p', box).textContent = k.lines[k.i]; }
+}
+
 function finish() {
   const r = G.run, role = ROLES[r.role];
   removeBeacon(); walk().mark(null);
+  window.mtrSim?.guide(null); window.mtrSim?.dismiss?.(); talk(null);
   const steps = r.steps.filter((s) => !s.skipped);
   const max = steps.length * STEP_XP;
   const bonus = r.elapsed <= r.m.par ? 50 : 0;
@@ -607,7 +658,14 @@ function paintHud(dx, dz) {
   $('.nh-sub', hud).textContent = s.k === 'tag' ? (s.hinted ? `Hint on${where}` : s.clue) : `${nameOf(s.at)}${where}`;
   const pips = $('.nh-pips', hud);
   if (pips.childElementCount !== r.steps.length) pips.innerHTML = r.steps.map(() => '<i></i>').join('');
-  [...pips.children].forEach((p, i) => { const x = r.steps[i]; p.className = i === r.i ? 'now' : !x.done ? (x.skipped ? 'skip' : '') : x.xp >= STEP_XP ? 'ok' : x.xp > 0 ? 'part' : 'no'; });
+  const mark = (x, i) => (i === r.i ? 'now' : !x.done ? (x.skipped ? 'skip' : '') : x.xp >= STEP_XP ? 'ok' : x.xp > 0 ? 'part' : 'no');
+  [...pips.children].forEach((p, i) => { p.className = mark(r.steps[i], i); });
+  // The job card's checklist: every step of the job, ticked off as it is done.
+  const list = $('.nh-list', hud), sig = r.m.id + ':' + r.steps.map((x, i) => mark(x, i) + x.xp).join(',');
+  if (list.dataset.sig !== sig) {
+    list.dataset.sig = sig;
+    list.innerHTML = r.steps.map((x, i) => `<li class="${mark(x, i)}">${esc(x.say)}${x.done ? `<span>+${x.xp}</span>` : ''}</li>`).join('');
+  }
   $('.nh-clock', hud).textContent = clock(r.elapsed);
   $('.nh-clock', hud).classList.toggle('late', r.elapsed > r.m.par);
   $('.nh-xp', hud).textContent = `${r.steps.reduce((n, x) => n + x.xp, 0)} XP`;
@@ -621,6 +679,8 @@ function paintHud(dx, dz) {
   }
 
   const prompt = $('.nh-prompt', hud), act = $('.nh-act', hud), bar = $('.nh-prompt u', hud);
+  const aim = $('.nh-aim', hud), working = s.k === 'hold' && r.inReach;
+  aim.classList.toggle('on', working); aim.style.setProperty('--p', working ? Math.min(100, (r.held / HOLD_SEC) * 100).toFixed(1) : '0');
   if (s.k === 'tag') {
     prompt.hidden = false;
     prompt.classList.toggle('live', !!r.near || (s.hinted && r.inReach));
@@ -655,6 +715,8 @@ function command(name) {
   else if (name === 'next-mission') { G.pick = Math.min(G.result.mission + 1, missionsOf(ROLES[G.role]).length - 1); toBase(); setState('brief'); }
   else if (name === 'next') next();
   else if (name === 'hint') hint();
+  else if (name === 'view') { if (G.state === 'play') walk()?.act('view'); }
+  else if (name === 'guide') guide();
   else if (name === 'pause') pause();
   else if (name === 'resume') resume();
   else if (name === 'sound') { S.sound = !S.sound; save(); sfx('tick'); render(); }
@@ -671,6 +733,8 @@ function onKey(e, key) {
   if (G.state === 'play') {
     if (key === 'escape' || key === 'p') { pause(); return true; }
     if (key === 'h') { if (!e.repeat) hint(); return true; }
+    if (key === 'n') { if (!e.repeat) guide(); return true; }
+    if (key === 'enter' && G.talk) { if (!e.repeat) talkNext(); return true; }
     if (key === 'e' && G.run?.steps[G.run.i]?.k === 'hold') { G.holding = true; return true; }
     return 'mgt'.includes(key) && key.length === 1;   // missions, crew brief and go-to stay out of a mission
   }
@@ -714,6 +778,7 @@ window.mtrGame = {
   mission: (i) => pickMission(i),
   screen(name) { if (G.state !== 'off' && ['title', 'select', 'brief'].includes(name)) { if (name === 'brief') setState('brief'); else command(name === 'select' ? 'crew' : 'title'); } },
   tagNow: (id) => onInspect(id ?? G.run?.steps[G.run.i]?.at),
+  guide, talkNext, get talking() { return G.talk ? G.talk.lines[G.talk.i] : null; },
   holdFor(sec = HOLD_SEC + 0.1) { G.holding = true; tick(0); tick(sec); G.holding = false; },
   reset() { S = { v: 1, inducted: false, sound: S.sound, last: ROLES[0].id, roles: {} }; save(); },
   roles: () => ROLES.map((r) => ({ id: r.id, missions: missionsOf(r).map((m) => m.id) })),
@@ -722,7 +787,7 @@ window.mtrGame = {
     return {
       screen: G.state, role: ROLES[G.role].id, pick: G.pick, inducted: S.inducted, sound: S.sound, result: G.result && { ...G.result, steps: undefined },
       run: r && { mission: r.m.id, i: r.i, steps: r.steps.length, kind: s?.k, at: s?.at, correct: s?.correct ?? null, given: s?.given ?? null, hinted: !!s?.hinted, strikes: s?.strikes || 0,
-        elapsed: r.elapsed, dist: r.dist, inReach: !!r.inReach, held: r.held, beacon: !!G.beacon?.parent, xp: r.steps.reduce((n, x) => n + x.xp, 0), skipped: r.skipped, list: r.steps.map((x) => [x.k, x.at]) },
+        elapsed: r.elapsed, dist: r.dist, inReach: !!r.inReach, held: r.held, need: HOLD_SEC, beacon: !!G.beacon?.parent, xp: r.steps.reduce((n, x) => n + x.xp, 0), skipped: r.skipped, list: r.steps.map((x) => [x.k, x.at]) },
     };
   },
 };

@@ -33,6 +33,7 @@ import { applyMissions } from './mtr-drilltech-missions/apply.mjs';
 import { applyHub } from './mtr-drilltech-hub/apply.mjs';
 import { applySheets } from './mtr-drilltech-sheets/apply.mjs';
 import { applyGame } from './mtr-drilltech-game/apply.mjs';
+import { applySim } from './mtr-drilltech-sim/apply.mjs';
 import { applyAccessGate } from './mtr-drilltech-access/apply.mjs';
 
 const SITE = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -237,6 +238,8 @@ await applyHub(TARGET);
 await applySheets(TARGET);
 // HWU x GAMING, the crew game on the HWU: runs on walk mode, opened from the Home page.
 await applyGame(TARGET);
+// The game world: sky, sea, weather, worn metal and a first-person hand tool, only while the game is open.
+await applySim(TARGET);
 
 /* ---------------------------------------------------------------- */
 /* Account gate                                                     */

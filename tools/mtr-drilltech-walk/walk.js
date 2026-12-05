@@ -350,7 +350,8 @@ const DRESS_FRAGMENT = `
   diffuseColor.rgb = mix(c, diffuseColor.rgb, skin);
 }`;
 
-function buildRealWorker(THREE, { meta, bin }) {
+/** `own` gives a second crew member their own colours instead of the shared crew look. */
+function buildRealWorker(THREE, { meta, bin }, own) {
   const TYPES = { Float32Array, Uint16Array, Uint8Array };
   const arr = (name) => { const l = meta.layout[name]; return new TYPES[l.type](bin, l.offset, l.count); };
   const root = new THREE.Group(); root.name = 'Walk mode crew member';
@@ -378,7 +379,9 @@ function buildRealWorker(THREE, { meta, bin }) {
   const logo = logoTexture(THREE); textures.push(logo);
   materials.body.onBeforeCompile = (shader) => {
     shader.uniforms.uLogo = { value: logo };
-    const look = lookUniforms(THREE);
+    const look = own
+      ? { coverall: { value: new THREE.Color(own.coverall || '#0b2440') }, vest: { value: new THREE.Color(own.vest || '#c9dc1a') } }
+      : lookUniforms(THREE);
     shader.uniforms.uCoverall = look.coverall; shader.uniforms.uVest = look.vest;
     // Clothing sits a little off the body, the vest a little more.
     shader.vertexShader = shader.vertexShader.replace('void main() {', DRESS_VERTEX).replace(
@@ -408,8 +411,8 @@ function buildRealWorker(THREE, { meta, bin }) {
 
   // Hard hat, built in rest-pose space then handed to the head bone.
   root.updateMatrixWorld(true);
-  const hatMat = new THREE.MeshStandardMaterial({ color: LOOK.hat, roughness: 0.38, metalness: 0.05 });
-  LOOK.hats.add(hatMat);
+  const hatMat = new THREE.MeshStandardMaterial({ color: own?.hat || LOOK.hat, roughness: 0.38, metalness: 0.05 });
+  if (!own) LOOK.hats.add(hatMat);
   const hat = new THREE.Group();
   const dome = new THREE.Mesh(new THREE.SphereGeometry(0.118, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), hatMat);
   dome.scale.set(1, 0.92, 1.14);
@@ -1187,5 +1190,17 @@ window.mtrWalk = {
   put(spot, yaw) { if (W && spot) place(spot, yaw); },
   clearKeys() { if (W) { W.keys.clear(); W.runLatch = false; } },
   goTo(id) { const s = W && standNear(id); if (s) place(s, s.yaw); return !!s; },
+  // For the game world: a second crew member in their own colours ({ root, update, dispose }), and
+  // whether someone standing at (x, y, z) can take a step, with the height they would end up at.
+  crew(look = {}) {
+    if (!kit) return Promise.resolve(null);
+    const THREE = kit.THREE;
+    return loadWorkerAsset().then((asset) => { const c = buildRealWorker(THREE, asset, look); c.root.name = 'Crew mate'; return c; }).catch(() => null);
+  },
+  stepTo(x, y, z, dx, dz) {
+    if (!W || blocked(x, y, z, dx, dz)) return null;
+    const g = groundAt(x + dx, z + dz, y + STEP);
+    return g >= W.minStandY && Math.abs(g - y) <= STEP + 0.05 ? g : null;
+  },
   get state() { return W && { realistic: !!W.realistic, natural: W.worker.natural, members: W.collider.count, x: W.pos.x, y: W.pos.y, z: W.pos.z, yaw: W.yaw, camYaw: W.camYaw, grounded: W.grounded, firstPerson: W.firstPerson, near: W.near?.id || null }; },
 };
