@@ -536,7 +536,29 @@ function buildCollider() {
       for (let i = 0; i < o.count; i++) { const m = new THREE.Matrix4(); o.getMatrixAt(i, m); m.premultiply(o.matrixWorld); add(o, m); }
     } else add(o, o.matrixWorld.clone());
   }
-  return { grid, membersById, count, stamp: 0, proxy: new THREE.Mesh(), twoSided: new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }) };
+  return { grid, membersById, count, extra: 0, stamp: 0, proxy: new THREE.Mesh(), twoSided: new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }) };
+}
+
+/**
+ * Give a mesh from another layer a body in the current walk. Its live world matrix is used,
+ * so it may move up to `reach` metres from where it was added and keep that body.
+ * Returns a function that takes the body away again.
+ */
+function addSolid(obj, reach = 0) {
+  const col = W.collider;
+  if (!obj.geometry.boundingSphere) obj.geometry.computeBoundingSphere();
+  obj.updateWorldMatrix(true, false);
+  const bs = obj.geometry.boundingSphere, m = obj.matrixWorld;
+  const c = bs.center.clone().applyMatrix4(m), r = bs.radius * m.getMaxScaleOnAxis() + reach;
+  const e = { obj, matrix: m, c, r, stamp: 0 }, pad = r + CELL * 0.5, cells = [];
+  for (let ix = Math.floor((c.x - pad) / CELL); ix <= Math.floor((c.x + pad) / CELL); ix++) {
+    for (let iz = Math.floor((c.z - pad) / CELL); iz <= Math.floor((c.z + pad) / CELL); iz++) {
+      const k = cellKey(ix, iz); let cell = col.grid.get(k); if (!cell) col.grid.set(k, cell = []);
+      cell.push(e); cells.push(cell);
+    }
+  }
+  col.extra += 1;
+  return () => { for (const cell of cells) { const i = cell.indexOf(e); if (i >= 0) cell.splice(i, 1); } col.extra -= 1; };
 }
 
 /** `both` also reports faces seen from behind, flagged `back`, so a caller can tell it is inside a solid. */
@@ -1197,6 +1219,9 @@ window.mtrWalk = {
     const THREE = kit.THREE;
     return loadWorkerAsset().then((asset) => { const c = buildRealWorker(THREE, asset, look); c.root.name = 'Crew mate'; return c; }).catch(() => null);
   },
+  // Bodies for another layer's meshes in this walk (see addSolid); solids counts them.
+  solid(meshes, reach = 0) { if (!W) return null; const undo = meshes.map((o) => addSolid(o, reach)); return () => undo.forEach((f) => f()); },
+  get solids() { return W ? W.collider.extra : 0; },
   stepTo(x, y, z, dx, dz) {
     if (!W || blocked(x, y, z, dx, dz)) return null;
     const g = groundAt(x + dx, z + dz, y + STEP);

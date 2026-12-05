@@ -716,6 +716,11 @@ body.nocap-on .crew-hud :is(.walk-status,.walk-brief-open,.walk-prompt,.walk-key
 .nh-list li.no::before{border-color:#ff8f7a;background:#ff8f7a}
 .nh-list li.ok,.nh-list li.part,.nh-list li.no{color:#c5dde1}
 .nh-list li.skip{opacity:.4}
+.nh-side{margin:10px 0 0;padding:8px 0 0;border-top:1px solid #ffffff1f;font-size:12px;line-height:1.35;color:#b9d0d5}
+.nh-side[hidden]{display:none}
+.nh-side b{display:inline-block;margin-right:7px;font:700 10.5px/1 Poppins,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#38d6a0}
+.nh-side.done{color:#f4c04a}
+.nh-side.done b{color:#f4c04a}
 .nh-list li span{font-size:11px;font-weight:700;color:#f4a03a;font-variant-numeric:tabular-nums}
 .nh-pips i{flex:1;max-width:34px;height:5px;border-radius:2px;background:#ffffff26}
 .nh-pips i.now{background:#f4a03a;box-shadow:0 0 10px #f4a03a}
@@ -796,6 +801,7 @@ body.nocap-on .crew-hud :is(.walk-status,.walk-brief-open,.walk-prompt,.walk-key
   .nh-talk p{font-size:14px}
   .nh-talk small{display:none}
   .nh-list{display:none}
+  .nh-side{display:none}
   .nh-pips{display:flex}
   .nh-arrow{top:auto;bottom:118px}
   .nh-btns{top:140px;right:12px}

@@ -41,6 +41,7 @@ const STEP_XP = 100;
 const PASS = 0.6;        // share of the mission's XP that unlocks the next one
 const RANKS = ['ROOKIE', 'LOCKED IN', 'SOLID', 'LEGEND'];
 const TIMES = ['dawn', 'gold', 'storm'];
+const GOLD_HAT = '#e6b422';   // the side job's reward (tools/mtr-drilltech-sim)
 const GUIDE_SEC = 15;   // how long the marks on the deck stay
 const TALK_SEC = 4.2;   // one line from the deck lead   // time of day and weather, by mission (tools/mtr-drilltech-sim)
 
@@ -115,7 +116,7 @@ function build() {
   hud.className = 'nocap-hud';
   hud.hidden = true;
   hud.innerHTML = `
-    <div class="nh-obj"><span class="nh-chip"></span><b class="nh-say"></b><small class="nh-sub"></small><ol class="nh-list" aria-label="Job steps"></ol><div class="nh-pips" aria-hidden="true"></div></div>
+    <div class="nh-obj"><span class="nh-chip"></span><b class="nh-say"></b><small class="nh-sub"></small><ol class="nh-list" aria-label="Job steps"></ol><p class="nh-side" hidden></p><div class="nh-pips" aria-hidden="true"></div></div>
     <div class="nh-top"><span class="nh-env"></span><span class="nh-clock">0:00</span><span class="nh-xp">0 XP</span></div>
     <div class="nh-arrow" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M12 3l7 16-7-4-7 4z"/></svg></div>
     <div class="nh-banner" aria-hidden="true" hidden><span></span><b></b></div>
@@ -128,7 +129,7 @@ function build() {
   hud.addEventListener('click', onClick);
   const act = $('.nh-act', hud);
   const press = (down) => (e) => { if (act.dataset.mode !== 'hold') return; e.preventDefault(); G.holding = down; };
-  act.addEventListener('click', () => { if (act.dataset.mode === 'tag') walk()?.act('inspect'); act.blur(); });
+  act.addEventListener('click', () => { if (act.dataset.mode === 'tag') walk()?.act('inspect'); else if (act.dataset.mode === 'use') window.mtrSim?.use?.(); act.blur(); });
   act.addEventListener('pointerdown', press(true));
   for (const type of ['pointerup', 'pointercancel', 'pointerleave']) act.addEventListener(type, press(false));
   $('.stage').appendChild(hud);
@@ -294,6 +295,7 @@ async function open() {
     G.role = Math.max(0, ROLES.findIndex((r) => r.id === S.last));
     G.pick = nextMission(ROLES[G.role]);
     walk().outfit(ROLES[G.role].outfit);
+    if (S.gold) walk().outfit({ hat: GOLD_HAT });
     window.mtrSim?.outfit(ROLES[G.role].outfit);
     toBase();
     G.t = 0; G.last = performance.now();
@@ -337,6 +339,7 @@ function pickRole(i) {
   G.pick = nextMission(role);
   S.last = role.id; save();
   walk()?.outfit(role.outfit);
+  if (S.gold) walk()?.outfit({ hat: GOLD_HAT });
   window.mtrSim?.outfit(role.outfit);
   sfx('tick');
   if (G.state === 'select') { render(); $('.nc-roster .on', G.view)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
@@ -692,7 +695,38 @@ function paintHud(dx, dz) {
     bar.parentElement.hidden = false; bar.style.width = `${Math.min(100, (r.held / HOLD_SEC) * 100)}%`;
     act.hidden = false; act.dataset.mode = 'hold'; act.textContent = 'HOLD';
   } else { prompt.hidden = true; act.hidden = true; }
+  // The side job borrows the prompt when you are looking at something of its own.
+  const side = window.mtrSim?.side?.();
+  if (side?.prompt && !(s.k === 'hold' && r.inReach)) {
+    prompt.hidden = false; prompt.classList.add('live');
+    $('.nh-prompt-text', hud).innerHTML = `<kbd>E</kbd> ${esc(side.prompt)}`;
+    bar.parentElement.hidden = true; act.hidden = false; act.dataset.mode = 'use'; act.textContent = 'USE';
+  }
+  const line = $('.nh-side', hud), say = side ? SIDE_SAY[side.stage] || '' : '';
+  if (line.dataset.say !== say) { line.dataset.say = say; line.hidden = !say; line.innerHTML = say; line.classList.toggle('done', side?.stage === 'opened'); }
 }
+const SIDE_SAY = {
+  idle: '<b>Side job</b> A crew crate is caged behind the container. Lift the container clear from the crane controls.',
+  lifting: '<b>Side job</b> Lift running. Stay at the controls until the load is down.',
+  landed: '<b>Side job</b> Load landed. Open the crew crate.',
+  opened: '<b>Side job done</b> Gold hard hat.',
+};
+
+// The side job tells the game what happened; the reward is a hat, not points.
+addEventListener('mtr-sim-side', (e) => {
+  if (G.state !== 'play' || !G.run) return;
+  const stage = e.detail?.stage;
+  if (stage === 'lifting') { sfx('start'); pop('Lift running. Stay at the controls.', 'info'); }
+  else if (stage === 'landed') { sfx('tick'); pop('Load landed. The crew crate is clear.', 'ok'); }
+  else if (stage === 'opened') {
+    const had = !!S.gold;
+    S.gold = true; save();
+    walk()?.outfit({ hat: GOLD_HAT });
+    sfx('win');
+    if (had) pop('Gold hard hat: already yours.', 'ok'); else banner('CREW CRATE', 'Gold hard hat');
+  }
+  paintHud();
+});
 
 /* ---------------------------------------------------------------- input */
 
@@ -735,6 +769,8 @@ function onKey(e, key) {
     if (key === 'h') { if (!e.repeat) hint(); return true; }
     if (key === 'n') { if (!e.repeat) guide(); return true; }
     if (key === 'enter' && G.talk) { if (!e.repeat) talkNext(); return true; }
+    if (key === 'e' && G.run?.steps[G.run.i]?.k === 'hold' && G.run.inReach) { G.holding = true; return true; }
+    if (key === 'e' && window.mtrSim?.side?.()?.prompt) { if (!e.repeat) window.mtrSim.use(); return true; }
     if (key === 'e' && G.run?.steps[G.run.i]?.k === 'hold') { G.holding = true; return true; }
     return 'mgt'.includes(key) && key.length === 1;   // missions, crew brief and go-to stay out of a mission
   }
@@ -785,7 +821,7 @@ window.mtrGame = {
   get state() {
     const r = G.run, s = r?.steps[r.i];
     return {
-      screen: G.state, role: ROLES[G.role].id, pick: G.pick, inducted: S.inducted, sound: S.sound, result: G.result && { ...G.result, steps: undefined },
+      screen: G.state, role: ROLES[G.role].id, pick: G.pick, inducted: S.inducted, gold: !!S.gold, sound: S.sound, result: G.result && { ...G.result, steps: undefined },
       run: r && { mission: r.m.id, i: r.i, steps: r.steps.length, kind: s?.k, at: s?.at, correct: s?.correct ?? null, given: s?.given ?? null, hinted: !!s?.hinted, strikes: s?.strikes || 0,
         elapsed: r.elapsed, dist: r.dist, inReach: !!r.inReach, held: r.held, need: HOLD_SEC, beacon: !!G.beacon?.parent, xp: r.steps.reduce((n, x) => n + x.xp, 0), skipped: r.skipped, list: r.steps.map((x) => [x.k, x.at]) },
     };
