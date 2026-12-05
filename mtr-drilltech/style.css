@@ -718,6 +718,7 @@ body.nocap-on .crew-hud :is(.walk-status,.walk-brief-open,.walk-prompt,.walk-key
 .nc-part-id{margin:11px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:#b9d0d5}
 .nc-part-id code{padding:5px 8px;border-radius:4px;border:1px solid #2ad3ab66;background:#0d3a41;font:700 12px/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.06em;color:#8ff5dd}
 .nc-part-id b{margin-left:auto;font:700 12px/1 Poppins,sans-serif;letter-spacing:.1em;color:#38d6a0}
+.nc-part-id b.none{color:#9fb8bb}
 .nc-part-text h3{margin:17px 0 0;font:700 10.5px/1 Poppins,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f4a03a}
 .nc-part-text h3+p{margin:7px 0 0;font-size:14px;line-height:1.5;color:#c5dde1}
 .nc-part-text h3+p.lead{font-size:16px;line-height:1.45;color:#fff}
