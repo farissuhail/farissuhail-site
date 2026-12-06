@@ -60,6 +60,7 @@ function homePage() {
 
     <section class="hub-nocap" aria-label="HWU x GAMING, the crew game">
       <div><span>NEW · HWU CREW MODE</span><h2>HWU <i>&#215;</i> <b>GAMING</b></h2><p>Pick your character from the plug and abandonment crew, from the OIM to the roustabout, and play their missions on foot. Everyone starts with Day One: name the basic components and know the everyday HSE rules.</p></div>
+      <a class="hub-poster" href="assets/gaming-poster.webp" target="_blank" rel="noopener" title="Open the poster"><img src="assets/gaming-poster.webp" alt="HWU x GAMING poster: two crew in orange coveralls and harnesses stand on a platform" width="1191" height="1685" loading="lazy"></a>
       <button type="button" data-nocap="1">PLAY</button>
     </section>
 

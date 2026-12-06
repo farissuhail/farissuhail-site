@@ -801,7 +801,11 @@ body.nocap-on .crew-hud :is(.walk-status,.walk-brief-open,.walk-prompt,.walk-key
 @media(pointer:coarse){.nh-act:not([hidden]){display:block}}
 
 /* ----------------------------------------------- Home page entry card */
-.hub-nocap{position:relative;overflow:hidden;margin:0 0 22px;padding:26px 28px;border-radius:14px;border:1px solid #f4a03a66;background:linear-gradient(105deg,#06181e 0%,#0c2f33 55%,#3a2a12 100%);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+.hub-nocap{position:relative;overflow:hidden;margin:0 0 22px;padding:26px 28px;border-radius:14px;border:1px solid #f4a03a66;background:linear-gradient(105deg,#06181e 0%,#0c2f33 55%,#3a2a12 100%);display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:18px 26px;align-items:center}
+.hub-poster{display:block;margin:-8px 0;line-height:0}
+.hub-poster img{display:block;height:clamp(190px,21vw,264px);width:auto;transform:rotate(2deg);border:1px solid #f4a03a8c;box-shadow:0 16px 40px #0009;transition:transform .25s}
+.hub-poster:hover img,.hub-poster:focus-visible img{transform:rotate(0) scale(1.03)}
+@media(prefers-reduced-motion:reduce){.hub-poster img{transition:none}}
 .hub-nocap span{font-size:11px;letter-spacing:.3em;font-weight:700;color:#2ad3ab}
 .hub-nocap h2{margin:6px 0 0;font:700 clamp(32px,5.2vw,68px)/.9 Poppins,sans-serif;letter-spacing:-.03em;transform:skewX(-9deg);transform-origin:left;color:#fff}
 .hub-nocap h2 b{color:#f4a03a;font-weight:700}
@@ -849,6 +853,8 @@ body.nocap-on .crew-hud :is(.walk-status,.walk-brief-open,.walk-prompt,.walk-key
   /* Beside walk mode's Jump and Run buttons, not on top of them. */
   .nh-act{right:96px;bottom:150px;width:76px;height:76px}
   .hub-nocap{grid-template-columns:minmax(0,1fr);padding:20px}
+  .hub-poster{margin:0;justify-self:start}
+  .hub-poster img{height:auto;width:min(100%,280px);transform:none}
 }
 @media(prefers-reduced-motion:reduce){
   .nocap .nc-start,.nc-card,.nc-grade,.nh-pop .pop,.nh-banner{animation:none}
