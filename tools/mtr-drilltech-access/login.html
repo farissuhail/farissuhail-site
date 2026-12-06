@@ -41,13 +41,15 @@
     .only-game{display:none!important}
     .game .only-game{display:block!important}
     .game .only-rig{display:none!important}
-    /* Key art: the unit as a line drawing behind, three of the crew in front (tools/mtr-drilltech-game). */
+    /* Key art: the unit as a line drawing behind, the game's poster in front (tools/mtr-drilltech-game). */
     .game body{place-items:center start;padding:24px clamp(16px,7vw,110px);overflow-x:hidden;background:#041217 url(assets/gaming-bg.jpg) 50% 50%/cover no-repeat;animation:art-in 1.4s cubic-bezier(.2,.8,.2,1) both}
-    .crew{display:none}
-    .game .crew{display:block;position:fixed;right:0;bottom:0;height:74vh;max-width:calc(100vw - 500px);object-fit:contain;object-position:100% 100%;pointer-events:none;user-select:none;animation:crew-in .8s .15s cubic-bezier(.2,.8,.2,1) both}
+    .poster{display:none}
+    .game .poster{display:grid;place-items:center;position:fixed;top:0;bottom:0;right:clamp(16px,5vw,90px);pointer-events:none;animation:crew-in .8s .15s cubic-bezier(.2,.8,.2,1) both}
+    .game .poster img{display:block;width:min(calc(88vh * 794 / 1123),calc(100vw - clamp(16px,5vw,90px) - clamp(16px,7vw,110px) - 462px));height:auto;transform:rotate(1.2deg);border:1px solid rgba(244,160,58,.55);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 6px rgba(4,18,23,.55);pointer-events:auto;transition:transform .25s}
+    .game .poster:hover img,.game .poster:focus-visible img{transform:rotate(0) scale(1.015)}
     @keyframes crew-in{from{opacity:0;transform:translateX(70px)}to{opacity:1;transform:none}}
     @keyframes art-in{from{background-position:56% 50%}to{background-position:50% 50%}}
-    @media(prefers-reduced-motion:reduce){.game body,.game .crew{animation:none}}
+    @media(prefers-reduced-motion:reduce){.game body,.game .poster{animation:none}.game .poster img{transition:none}}
     .game .card{position:relative;z-index:1;max-width:430px;border-radius:6px;border-color:rgba(244,160,58,.4);background:rgba(4,18,23,.8);backdrop-filter:blur(6px)}
     .game .brand{margin-bottom:16px}
     .glogo{margin:0 0 10px;font:700 clamp(46px,13vw,68px)/.86 Poppins,"Segoe UI",system-ui,sans-serif;letter-spacing:-.04em;transform:skewX(-9deg);transform-origin:left bottom;color:#fff}
@@ -60,11 +62,11 @@
     .game input{border-radius:4px}
     .game input:focus{border-color:#f4a03a;box-shadow:0 0 0 3px rgba(244,160,58,.25)}
     .gnote{margin:16px 0 0;color:#86a3a8;font-size:11.5px;line-height:1.5}
-    @media(max-width:700px){.game body{display:block;height:auto;min-height:100%;padding:0 14px 20px;background-position:42% 50%;animation:none}.game .crew{position:static;width:calc(100% + 28px);max-width:none;height:auto;margin:0 -14px -38px}.game .card{margin:0 auto}}
+    @media(max-width:860px){.game body{display:flex;flex-direction:column;align-items:center;height:auto;min-height:100%;padding:18px 14px 24px;background-position:42% 50%;animation:none}.game .poster{order:2;position:static;display:block;width:100%;max-width:430px;margin:20px auto 0;animation:none}.game .poster img{width:100%;transform:none}.game .card{margin:0 auto}}
   </style>
 </head>
 <body>
-<img class="crew" src="assets/gaming-crew.webp" alt="" loading="lazy" />
+<a class="poster" href="assets/gaming-poster.webp" target="_blank" rel="noopener" title="Open the poster"><img src="assets/gaming-poster.webp" alt="HWU x GAMING poster: two crew in orange coveralls and harnesses stand on a platform. 12 crew positions, 36 missions, one well to seal. 1-month pass RM188." width="1191" height="1685" loading="lazy" /></a>
 <main class="card">
   <div class="brand"><img src="assets/mtr-logo-white.png" alt="Master Team Resources" /><span>DRILLTECH<small class="only-rig">RIG EXPLORER</small><small class="only-game">PRESENTS</small></span></div>
   <div class="glogo only-game" role="img" aria-label="HWU x GAMING"><span>HWU<i>&#215;</i></span><span>GAMING</span></div>

@@ -44,7 +44,8 @@ export async function applyGame(target) {
   await cp(path.join(HERE, 'part-view.js'), file('part-view.js'));   // the 3D view on the card that follows a tag
   // Key art for the player sign-in and pass pages, made from the game's own models:
   // the unit as a line drawing (gaming-bg.jpg) and three of the crew as cut-outs (gaming-crew.webp).
-  for (const art of ['gaming-bg.jpg', 'gaming-crew.webp']) await cp(path.join(HERE, art), file('assets/' + art));
+  // The sign-in page shows the game's poster (gaming-poster.webp, made in the poster folder by web-poster.mjs).
+  for (const art of ['gaming-bg.jpg', 'gaming-crew.webp', 'gaming-poster.webp']) await cp(path.join(HERE, art), file('assets/' + art));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
