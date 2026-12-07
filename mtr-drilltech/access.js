@@ -1,2 +1,2 @@
-window.MTR_ACCESS=[{"u":"faris@mtr.com.my","s":"3814fa06df4231bc172d60fd687c6808","n":200000,"h":"30e1bb0c883fdc5c05c0675c949fec88b7efa41a88666696d19a5d66cf9141dc"}];
+window.MTR_ACCESS=[{"u":"faris@mtr.com.my","s":"3814fa06df4231bc172d60fd687c6808","n":200000,"h":"30e1bb0c883fdc5c05c0675c949fec88b7efa41a88666696d19a5d66cf9141dc"},{"u":"msyazwan.saari@gmail.com","s":"2249bb431b039c134379facee0a9d72d","n":200000,"h":"f62a6482318a84b41ecacca050094fbbaf6f8fdb6cf5bcbf77d1833949eb6230","p":"game"}];
 window.MTR_PAY={"label":"1-month pass","price":"RM188","days":30,"url":""};
