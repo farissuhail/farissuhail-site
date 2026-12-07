@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Faris Suhail: cost engineer and project manager with 15 years in oil and gas capital projects, consultant at Transformation Experts, and the student of the Qur'an behind The Mdrn Urban. Kuala Lumpur." />
+  <title>Faris Suhail · Engineer, Project Manager, Student of the Qur'an</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <meta name="theme-color" content="#0a0a0a" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="profile" />
+  <meta property="og:site_name" content="Faris Suhail · The Mdrn Urban" />
+  <meta property="og:title" content="Faris Suhail · from the rig floor to the reading desk" />
+  <meta property="og:description" content="15 years in oil and gas capital projects as a cost engineer and project manager. Transformation consultant. Student of the Qur'an. Kuala Lumpur." />
+  <meta property="og:url" content="https://farissuhail.com/faris.html" />
+  <meta property="og:image" content="https://farissuhail.com/assets/og-faris.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Faris Suhail on a drilling rig floor in yellow coveralls, giving a thumbs up." />
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Faris Suhail · from the rig floor to the reading desk" />
+  <meta name="twitter:description" content="Cost engineer and project manager, 15 years in oil and gas. Transformation consultant. Student of the Qur'an." />
+  <meta name="twitter:image" content="https://farissuhail.com/assets/og-faris.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Amiri&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="assets/faris-rig.webp" type="image/webp" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body { overflow-x: hidden; }
+    :root {
+      --bg: #0a0a0a; --panel: #121212; --text: #f3f3f5; --dim: #a6a6b0; --mute: #6c6c76;
+      --line: rgba(255,255,255,0.09);
+      --hi: #ffc21a; --hi-2: #ffd75e; --hi-ink: #1a1300;
+      --green: #5bff9d;
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* ===== nav ===== */
+    nav { position: fixed; inset: 0 0 auto 0; z-index: 50; display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 40px; transition: background 0.3s, backdrop-filter 0.3s;
+      background: linear-gradient(180deg, rgba(10,10,10,0.7), rgba(10,10,10,0)); }
+    nav.solid { background: rgba(10,10,10,0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+    nav .brand { font-weight: 800; letter-spacing: -0.02em; font-size: 16px; }
+    nav .links { display: flex; gap: 26px; }
+    nav .links a { font-size: 13px; color: #cfcfd6; letter-spacing: 0.03em; transition: color 0.2s; }
+    nav .links a:hover { color: var(--hi); }
+    .lang-toggle { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; background: rgba(255,255,255,0.05);
+      border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; color: var(--mute); cursor: pointer; display: inline-flex; align-items: center; }
+    .lang-toggle::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--hi); margin-right: 7px; }
+    .lang-toggle .active { color: #fff; }
+    .lang-toggle .sep { opacity: 0.5; margin: 0 3px; }
+
+    /* ===== hero ===== */
+    .hero { position: relative; min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: 1.05fr 0.95fr; align-items: stretch; }
+    .hero::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 50% 60% at 72% 45%, rgba(255,194,26,0.16), transparent 70%),
+                  repeating-linear-gradient(-45deg, transparent 0 22px, rgba(255,255,255,0.018) 22px 23px); }
+    .hero-copy { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; padding: 120px 40px 80px max(40px, calc((100vw - 1240px) / 2)); }
+    .kicker { display: inline-flex; align-items: center; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+      letter-spacing: 0.22em; text-transform: uppercase; color: var(--hi); margin-bottom: 26px; }
+    .kicker::before { content: ''; width: 28px; height: 2px; background: var(--hi); }
+    .hero h1 { font-size: clamp(46px, 7.4vw, 104px); font-weight: 900; line-height: 0.92; letter-spacing: -0.045em; text-transform: uppercase; }
+    .hero h1 .ln { display: block; }
+    .hero h1 .ln.hl { color: var(--hi); }
+    .hero .lede { margin-top: 26px; max-width: 34ch; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500;
+      font-size: clamp(22px, 2.3vw, 30px); line-height: 1.3; color: #e7e7ea; }
+    .hero .lede em { color: var(--hi-2); }
+    .hero .bio { margin-top: 18px; max-width: 52ch; font-size: 15.5px; line-height: 1.7; color: var(--dim); }
+    .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+    .btn { display: inline-flex; align-items: center; gap: 10px; border-radius: 12px; padding: 14px 24px; font-weight: 700; font-size: 14px; transition: transform 0.15s, box-shadow 0.2s, background 0.2s; }
+    .btn-hi { background: var(--hi); color: var(--hi-ink); box-shadow: 0 14px 34px -14px rgba(255,194,26,0.7); }
+    .btn-hi:hover { transform: translateY(-2px); box-shadow: 0 18px 42px -14px rgba(255,194,26,0.85); }
+    .btn-ghost { background: rgba(255,255,255,0.05); border: 1px solid var(--line); color: #fff; }
+    .btn-ghost:hover { background: rgba(255,255,255,0.1); }
+    .stats { display: flex; flex-wrap: wrap; gap: 0; margin-top: 46px; border-top: 1px solid var(--line); max-width: 560px; }
+    .stat { flex: 1 1 0; min-width: 130px; padding: 18px 18px 0 0; }
+    .stat + .stat { padding-left: 18px; border-left: 1px solid var(--line); }
+    .stat b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; color: #fff; }
+    .stat b i { font-style: normal; color: var(--hi); }
+    .stat span { display: block; margin-top: 4px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); }
+
+    .hero-photo { position: relative; overflow: hidden; }
+    .hero-photo picture, .hero-photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .hero-photo img { object-fit: cover; object-position: 42% 30%; transform: scale(1.04); animation: settle 1.6s cubic-bezier(.2,.7,.2,1) forwards; }
+    @keyframes settle { to { transform: scale(1); } }
+    .hero-photo::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(90deg, var(--bg) 0%, rgba(10,10,10,0.55) 14%, transparent 38%),
+                  linear-gradient(0deg, rgba(10,10,10,0.85) 0%, transparent 26%); }
+    .tag { position: absolute; z-index: 2; right: 28px; top: 92px; display: flex; flex-direction: column; gap: 4px; padding: 14px 18px;
+      background: rgba(10,10,10,0.62); border: 1px solid rgba(255,194,26,0.35); border-radius: 14px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    .tag .t1 { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.18em; color: var(--hi); text-transform: uppercase; }
+    .tag .t2 { font-size: 13.5px; font-weight: 600; color: #fff; }
+    .scroll-cue { position: absolute; z-index: 3; left: 50%; bottom: 22px; transform: translateX(-50%); font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+      letter-spacing: 0.24em; color: var(--mute); text-transform: uppercase; animation: bob 1.8s ease-in-out infinite; }
+    @keyframes bob { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -6px); } }
+
+    /* ===== three sides ===== */
+    .sides { max-width: 1240px; margin: 0 auto; padding: 110px 40px 90px; }
+    .sides-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 40px; }
+    .sides-head h2 { font-size: clamp(30px, 4vw, 48px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; max-width: 18ch; }
+    .sides-head h2 em { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; color: var(--hi); }
+    .sides-head p { max-width: 42ch; color: var(--dim); font-size: 15px; line-height: 1.65; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card { position: relative; display: flex; flex-direction: column; padding: 28px 26px 26px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line);
+      transition: transform 0.25s, border-color 0.25s; overflow: hidden; }
+    .card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--c, var(--hi)); opacity: 0.85; }
+    .card:hover { transform: translateY(-5px); border-color: rgba(255,255,255,0.2); }
+    .card .no { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.18em; color: var(--c, var(--hi)); margin-bottom: 18px; }
+    .card h3 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .card p { color: var(--dim); font-size: 14.5px; line-height: 1.65; margin-bottom: 22px; }
+    .card ul { list-style: none; margin: 0 0 24px; display: flex; flex-direction: column; gap: 8px; }
+    .card li { font-size: 13.5px; color: #d4d4da; padding-left: 16px; position: relative; }
+    .card li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 6px; height: 6px; border-radius: 1px; background: var(--c, var(--hi)); }
+    .card .go { margin-top: auto; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 700; color: var(--c, var(--hi)); display: inline-flex; gap: 8px; transition: gap 0.2s; }
+    .card:hover .go { gap: 13px; }
+
+    /* ===== closing ===== */
+    .close { border-top: 1px solid var(--line); padding: 90px 40px 70px; text-align: center; }
+    .close .q { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: clamp(24px, 3vw, 36px); line-height: 1.3; max-width: 28ch; margin: 0 auto; }
+    .close .q em { color: var(--hi); }
+    .close .ar { margin-top: 22px; font-family: 'Amiri', serif; font-size: 26px; color: var(--hi-2); }
+    .close .src { margin-top: 14px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.2em; color: var(--mute); text-transform: uppercase; }
+    .close .ctas { justify-content: center; margin-top: 30px; }
+    footer { border-top: 1px solid var(--line); padding: 26px 40px 34px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mute); letter-spacing: 0.04em; }
+    footer a:hover { color: #fff; }
+
+    /* reveal */
+    .rv { opacity: 0; transform: translateY(22px); transition: opacity 0.8s ease, transform 0.8s ease; }
+    .rv.in { opacity: 1; transform: none; }
+
+    /* ===== responsive ===== */
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+      nav .links { display: none; }
+    }
+    @media (max-width: 860px) {
+      nav { padding: 16px 18px; }
+      .hero { grid-template-columns: 1fr; grid-template-rows: auto auto; }
+      .hero-photo { order: -1; height: 72svh; min-height: 440px; }
+      .hero-photo img { object-position: 40% 28%; }
+      .hero-photo::after { background: linear-gradient(0deg, var(--bg) 0%, rgba(10,10,10,0.5) 22%, transparent 48%), linear-gradient(180deg, rgba(10,10,10,0.55) 0%, transparent 18%); }
+      .hero-copy { padding: 0 16px 64px; margin-top: -110px; }
+      .tag { top: 76px; right: 16px; }
+      .scroll-cue { display: none; }
+      .sides { padding: 72px 16px 60px; }
+      .close { padding: 64px 16px 56px; }
+      footer { padding: 22px 16px 30px; }
+      .stat { min-width: 0; }
+      .stat + .stat { padding-left: 14px; }
+      .stat b { font-size: 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .hero-photo img { animation: none; transform: none; }
+      .scroll-cue { animation: none; }
+      .rv { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
+  <link rel="canonical" href="https://farissuhail.com/faris.html" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "url": "https://farissuhail.com/faris.html",
+    "mainEntity": { "@id": "https://farissuhail.com/#person" },
+    "primaryImageOfPage": "https://farissuhail.com/assets/faris-rig.jpg"
+  }
+  </script>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="index.html" class="brand">FARISSUHAIL</a>
+  <div class="links">
+    <a href="transformation.html" data-en="Consulting" data-bm="Perundingan">Consulting</a>
+    <a href="reflections.html" data-en="Reflections" data-bm="Refleksi">Reflections</a>
+    <a href="inspiration.html" data-en="Inspiration" data-bm="Inspirasi">Inspiration</a>
+    <a href="learn-ai.html" data-en="Learn AI" data-bm="Belajar AI">Learn AI</a>
+    <a href="about.html" data-en="About" data-bm="Tentang">About</a>
+  </div>
+  <button id="langToggle" class="lang-toggle" aria-label="Toggle language"><span class="lang-en active">EN</span><span class="sep">/</span><span class="lang-bm">BM</span></button>
+</nav>
+
+<main>
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="kicker" data-en="Engineer · Project manager · Student" data-bm="Jurutera · Pengurus projek · Penuntut">Engineer · Project manager · Student</div>
+      <h1 aria-label="Faris Suhail">
+        <span class="ln">Faris</span>
+        <span class="ln hl">Suhail</span>
+      </h1>
+      <p class="lede"
+         data-en="From the rig floor to the reading desk: <em>built in steel, grounded in revelation.</em>"
+         data-bm="Dari lantai pelantar ke meja bacaan: <em>dibentuk oleh keluli, berpaksikan wahyu.</em>">
+        From the rig floor to the reading desk: <em>built in steel, grounded in revelation.</em>
+      </p>
+      <p class="bio"
+         data-en="Cost engineer and project manager with 15 years in oil and gas capital projects. Today I help organisations deliver transformation with the same discipline, explore AI in my spare hours, and write The Mdrn Urban, a slow, personal project on reading the Qur'an carefully."
+         data-bm="Jurutera kos dan pengurus projek dengan 15 tahun dalam projek modal minyak dan gas. Hari ini saya membantu organisasi melaksanakan transformasi dengan disiplin yang sama, meneroka AI pada masa lapang, dan menulis The Mdrn Urban, satu projek peribadi yang perlahan tentang membaca Al-Quran dengan teliti.">
+        Cost engineer and project manager with 15 years in oil and gas capital projects. Today I help organisations deliver transformation with the same discipline, explore AI in my spare hours, and write The Mdrn Urban, a slow, personal project on reading the Qur'an carefully.
+      </p>
+      <div class="ctas">
+        <a href="transformation.html" class="btn btn-hi"><span data-en="Work with me" data-bm="Bekerja dengan saya">Work with me</span> <span aria-hidden="true">&rarr;</span></a>
+        <a href="reflections.html" class="btn btn-ghost" data-en="Read the reflections" data-bm="Baca refleksi">Read the reflections</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>15<i>+</i></b><span data-en="Years in O&amp;G" data-bm="Tahun dalam O&amp;G">Years in O&amp;G</span></div>
+        <div class="stat"><b>EN<i>/</i>BM</b><span data-en="Written in both" data-bm="Ditulis dalam dua">Written in both</span></div>
+        <div class="stat"><b>KL</b><span data-en="Kuala Lumpur, MY" data-bm="Kuala Lumpur, MY">Kuala Lumpur, MY</span></div>
+      </div>
+    </div>
+
+    <div class="hero-photo">
+      <picture>
+        <source srcset="assets/faris-rig.webp" type="image/webp" />
+        <img src="assets/faris-rig.jpg" width="1014" height="1280" fetchpriority="high"
+             alt="Faris Suhail in yellow coveralls, hard hat and safety glasses, giving a thumbs up on a drilling rig floor." />
+      </picture>
+      <div class="tag">
+        <span class="t1" data-en="On site" data-bm="Di tapak">On site</span>
+        <span class="t2" data-en="On the drill floor" data-bm="Di lantai gerudi">On the drill floor</span>
+      </div>
+    </div>
+    <a href="#sides" class="scroll-cue" aria-label="Scroll to content">&darr; Scroll</a>
+  </section>
+
+  <!-- ===== THREE SIDES ===== -->
+  <section class="sides" id="sides">
+    <div class="sides-head rv">
+      <h2 data-en="One person, <em>three desks.</em>" data-bm="Seorang insan, <em>tiga meja.</em>">One person, <em>three desks.</em></h2>
+      <p data-en="The work that pays the bills, the project that keeps the heart honest, and the tinkering in between. Pick a door."
+         data-bm="Kerja yang menyara hidup, projek yang menjaga hati, dan eksperimen di antaranya. Pilih satu pintu.">
+        The work that pays the bills, the project that keeps the heart honest, and the tinkering in between. Pick a door.
+      </p>
+    </div>
+
+    <div class="grid">
+      <a class="card rv" href="transformation.html" style="--c:#ffc21a">
+        <div class="no">01 · <span data-en="THE PROFESSION" data-bm="KERJAYA">THE PROFESSION</span></div>
+        <h3 data-en="Transformation Experts" data-bm="Transformation Experts">Transformation Experts</h3>
+        <p data-en="Digital transformation, project management and change management, run with the discipline of 15 years in capital projects."
+           data-bm="Transformasi digital, pengurusan projek dan pengurusan perubahan, dijalankan dengan disiplin 15 tahun dalam projek modal.">
+          Digital transformation, project management and change management, run with the discipline of 15 years in capital projects.
+        </p>
+        <ul>
+          <li data-en="Cost engineering &amp; estimates" data-bm="Kejuruteraan kos &amp; anggaran">Cost engineering &amp; estimates</li>
+          <li data-en="Project controls &amp; governance" data-bm="Kawalan projek &amp; tadbir urus">Project controls &amp; governance</li>
+          <li data-en="Change that actually lands" data-bm="Perubahan yang benar-benar berjaya">Change that actually lands</li>
+        </ul>
+        <span class="go" data-en="Consulting &rarr;" data-bm="Perundingan &rarr;">Consulting &rarr;</span>
+      </a>
+
+      <a class="card rv" href="reflections.html" style="--c:#5bff9d">
+        <div class="no">02 · <span data-en="THE MDRN URBAN" data-bm="THE MDRN URBAN">THE MDRN URBAN</span></div>
+        <h3 data-en="Reading the Qur'an slowly" data-bm="Membaca Al-Quran perlahan-lahan">Reading the Qur'an slowly</h3>
+        <p data-en="Surah reflections, short stories from revelation, ring structure and the Qur'an in data. Written as a student, not a scholar."
+           data-bm="Refleksi surah, kisah pendek daripada wahyu, struktur cincin dan Al-Quran dalam data. Ditulis sebagai penuntut, bukan ulama.">
+          Surah reflections, short stories from revelation, ring structure and the Qur'an in data. Written as a student, not a scholar.
+        </p>
+        <ul>
+          <li data-en="Reflections" data-bm="Refleksi">Reflections</li>
+          <li data-en="Inspiration stories" data-bm="Kisah inspirasi">Inspiration stories</li>
+          <li data-en="Kalam: the Qur'an in data" data-bm="Kalam: Al-Quran dalam data">Kalam: the Qur'an in data</li>
+        </ul>
+        <span class="go" data-en="Start reading &rarr;" data-bm="Mula membaca &rarr;">Start reading &rarr;</span>
+      </a>
+
+      <a class="card rv" href="apps.html" style="--c:#5eaaff">
+        <div class="no">03 · <span data-en="THE TINKERING" data-bm="EKSPERIMEN">THE TINKERING</span></div>
+        <h3 data-en="AI &amp; practical apps" data-bm="AI &amp; aplikasi praktikal">AI &amp; practical apps</h3>
+        <p data-en="Exploring new tools in the spare hours and sharing what works, in plain words, for people and everyday businesses."
+           data-bm="Meneroka alat baharu pada masa lapang dan berkongsi apa yang berkesan, dalam bahasa mudah, untuk orang ramai dan perniagaan harian.">
+          Exploring new tools in the spare hours and sharing what works, in plain words, for people and everyday businesses.
+        </p>
+        <ul>
+          <li data-en="Apps &amp; experiments" data-bm="Aplikasi &amp; eksperimen">Apps &amp; experiments</li>
+          <li data-en="Learn AI" data-bm="Belajar AI">Learn AI</li>
+          <li data-en="Petrolhead Technica" data-bm="Petrolhead Technica">Petrolhead Technica</li>
+        </ul>
+        <span class="go" data-en="See the builds &rarr;" data-bm="Lihat binaan &rarr;">See the builds &rarr;</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ===== CLOSING ===== -->
+  <section class="close rv">
+    <p class="q" data-en="Plan the work, do the work, and <em>leave the outcome with Allah.</em>"
+       data-bm="Rancang kerja, laksanakan kerja, dan <em>serahkan hasilnya kepada Allah.</em>">
+      Plan the work, do the work, and <em>leave the outcome with Allah.</em>
+    </p>
+    <p class="ar" lang="ar" dir="rtl">وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ</p>
+    <p class="src">HUD 11:88</p>
+    <div class="ctas">
+      <a href="mailto:tech@farissuhail.com" class="btn btn-hi" data-en="Say salam ✉" data-bm="Beri salam ✉">Say salam ✉</a>
+      <a href="about.html" class="btn btn-ghost" data-en="More about me" data-bm="Lagi tentang saya">More about me</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>© <span id="year"></span> · FARIS SUHAIL · THE MDRN URBAN · KL, MY</span>
+  <span><a href="index.html">HOME</a> · <a href="about.html">ABOUT</a> · <a href="privacy.html">PRIVACY</a></span>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // language toggle (shared fs-lang preference with the rest of the site)
+  var html = document.documentElement, lb = document.getElementById('langToggle');
+  function apply(lang) {
+    html.setAttribute('data-lang', lang);
+    html.setAttribute('lang', lang === 'bm' ? 'ms' : 'en');
+    document.querySelectorAll('[data-en][data-bm]').forEach(function (el) { el.innerHTML = lang === 'bm' ? el.dataset.bm : el.dataset.en; });
+    lb.querySelector('.lang-en').classList.toggle('active', lang === 'en');
+    lb.querySelector('.lang-bm').classList.toggle('active', lang === 'bm');
+    try { localStorage.setItem('fs-lang', lang); } catch (e) {}
+  }
+  lb.addEventListener('click', function () { apply(html.getAttribute('data-lang') === 'en' ? 'bm' : 'en'); });
+  try { var s = localStorage.getItem('fs-lang'); if (s === 'en' || s === 'bm') apply(s); } catch (e) {}
+
+  // nav goes solid once you leave the hero
+  var nav = document.getElementById('nav');
+  function onScroll() { nav.classList.toggle('solid', scrollY > innerHeight * 0.6); }
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // reveal on scroll
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.rv').forEach(function (el) { io.observe(el); });
+  setTimeout(function () { document.querySelectorAll('.rv').forEach(function (el) { el.classList.add('in'); }); }, 4000);
+})();
+</script>
+<script src="feedback.js"></script>
+</body>
+</html>
