@@ -796,8 +796,11 @@ function briefViewScore(eye, yaw, pitch, id, ray) {
 /* Start / stop                                                        */
 /* ------------------------------------------------------------------ */
 
+let walkSession = 0;   // counts walks, so another layer can tell a new one from the one it dressed
+
 function start() {
   if (W || !kit) return;
+  walkSession += 1;
   const THREE = kit.THREE, { camera, controls } = kit;
   const offshore = kit.mode !== 'land';
   W = {
@@ -1222,6 +1225,9 @@ window.mtrWalk = {
   // Bodies for another layer's meshes in this walk (see addSolid); solids counts them.
   solid(meshes, reach = 0) { if (!W) return null; const undo = meshes.map((o) => addSolid(o, reach)); return () => undo.forEach((f) => f()); },
   get solids() { return W ? W.collider.extra : 0; },
+  // Which walk this is (a new number every start), and the standable heights at a point, highest first.
+  get session() { return W ? walkSession : 0; },
+  levels(x, z) { return W ? levelsAt(x, z) : []; },
   stepTo(x, y, z, dx, dz) {
     if (!W || blocked(x, y, z, dx, dz)) return null;
     const g = groundAt(x + dx, z + dz, y + STEP);

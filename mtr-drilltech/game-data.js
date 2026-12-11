@@ -473,3 +473,162 @@ export const ROLES = [
     ],
   },
 ];
+
+/* ------------------------------------------------- more kit on the unit */
+
+/**
+ * Five more pieces of equipment the game sets down on the unit (world.js). They are
+ * not part of the explorer's model or its equipment records: generic training shapes
+ * with familiarisation wording, each one an engineering review item like the rest.
+ */
+export const KIT = [
+  { id: 'x-tong', name: 'Power Tong', code: 'GAME-01', system: 'DS',
+    summary: 'A hydraulic power tong makes up and breaks out the threaded connections between joints of pipe.',
+    engineering: 'It applies a controlled torque to the connection while a backup holds the joint below. The torque for each connection comes from the pipe maker\'s data and the job programme.',
+    location: 'Hung in the work basket, beside the pipe',
+    hazards: ['Rotating parts and pinch points', 'Stored hydraulic energy', 'Tong swing: stay out of its path'],
+    connections: ['hwu-pipe', 'hwu-workbasket', 'hwu-hpu'] },
+  { id: 'x-rotary', name: 'Rotary Table', code: 'GAME-02', system: 'DS',
+    summary: 'A rotary table on the travelling head turns the workstring when the job needs rotation, such as milling or drilling out a plug.',
+    engineering: 'It is driven hydraulically and passes torque to the pipe through the travelling slips. Speed and torque limits are set by the job programme.',
+    location: 'On the moving head of the jack, around the pipe',
+    hazards: ['Rotating equipment: keep hands, clothing and lanyards clear', 'Torque held in the string can release suddenly'],
+    connections: ['hwu-travelling-slips', 'hwu-jack', 'hwu-pipe'] },
+  { id: 'x-gauge', name: 'Weight Indicator', code: 'GAME-03', system: 'PS',
+    summary: 'The weight indicator shows the load the jack is carrying, so the operator sees pipe weight and snub force as they change.',
+    engineering: 'On a hydraulic unit the reading is derived from cylinder pressure. The operator watches it for a sudden gain or loss while pipe moves.',
+    location: 'At the inner rail of the work basket, in the operator\'s view',
+    hazards: ['A wrong or unread gauge hides overpull and buckling risk', 'Check it reads as expected before pipe is moved'],
+    connections: ['hwu-controls', 'hwu-jack'] },
+  { id: 'x-accumulator', name: 'Accumulator Unit', code: 'GAME-04', system: 'WC',
+    summary: 'The accumulator unit stores hydraulic fluid under pressure so the well-control stack can be closed quickly, even if the pumps stop.',
+    engineering: 'Pre-charged bottles hold the stored energy; a manifold of control valves sends it to each function of the stack. Pressures, volumes and test intervals come from the well-control standard the job follows.',
+    location: 'On the main deck',
+    hazards: ['Stored energy in pre-charged bottles', 'High-pressure hydraulic fluid', 'Never leave a control valve in an unknown position'],
+    connections: ['hwu-bop', 'hwu-controls', 'hwu-hpu'] },
+  { id: 'x-pump', name: 'Fluid Pump', code: 'GAME-05', system: 'WC',
+    summary: 'The fluid pump moves kill fluid, wash fluid or spacer from the tank into the well at the rate and pressure the job needs.',
+    engineering: 'A positive-displacement pump: each stroke moves a fixed volume, so strokes are counted to track the volume pumped. A relief valve protects the lines against overpressure.',
+    location: 'On the main deck, near the fluid tank',
+    hazards: ['High-pressure discharge lines', 'Moving parts under guards', 'Never pump against a closed valve'],
+    connections: ['hwu-tank', 'hwu-manifold', 'hwu-bop'] },
+];
+
+/* --------------------------------------------------- crew on the unit */
+
+/**
+ * Crew who stand at their stations while a job runs. Aim at one and press E to hear
+ * them. `at` is the equipment they stand by; `walks` sends them up and down a stretch
+ * of deck. The character you are playing is not also met on deck.
+ */
+export const CREW = [
+  { role: 'jack', at: 'x-gauge', lines: [
+    'I run the jack from up here. One stroke at a time, and the slips are set before I let go.',
+    'That big dial is the weight indicator. If it jumps, I stop first and ask second.',
+    'Stay outside the red zone while the head is moving.'] },
+  { role: 'assistant', at: 'x-tong', lines: [
+    'I work the tong and the slips with the jack operator.',
+    'Hands stay clear while the tong turns. No exceptions.',
+    'Every tool up here is on a tether. A spanner dropped from this height is no joke.'] },
+  { role: 'pump', at: 'x-pump', lines: [
+    'This pump sends fluid from the tank down the well.',
+    'I count the strokes, so I always know how much has gone in.',
+    'What comes back should match what went in. If it does not, I shout.'] },
+  { role: 'mechanic', at: 'hwu-hpu', lines: [
+    'The power pack is the heart of the unit. No hydraulics, no job.',
+    'See a mist near a hose? Keep clear and call me. Never feel for a leak.',
+    'I isolate and lock off before I open anything up.'] },
+  { role: 'roustabout', at: 'hwu-handling', walks: true, lines: [
+    'I keep the pipe moving between the racks and the basket.',
+    'Never walk under a load. Not even for a second.',
+    'Tidy deck, safe deck. If it can roll or fall, I tie it down.'] },
+  { role: 'safety', at: 'hwu-access', walks: true, lines: [
+    'Morning. Permit and job safety analysis in place before you start?',
+    'One hand for the rail on the stairs.',
+    'See something wrong, stop the job. Anyone can. That is the rule I like most.'] },
+  { role: 'rep', at: 'hwu-controls', lines: [
+    'I am here for the operator. The programme says what we do; I check that we do it.',
+    'A barrier is not a barrier until it is tested and recorded.',
+    'If the plan has to change, we stop and agree it first.'] },
+  { role: 'cementer', at: 'hwu-manifold', lines: [
+    'My cement is what seals this well for good.',
+    'The slurry is tested in the lab before any of it is pumped.',
+    'After the plug sets, we tag it and test it. Then it counts.'] },
+  { role: 'electrician', at: 'x-accumulator', lines: [
+    'This unit holds the pressure that closes the stack.',
+    'Even with the power off, those bottles can still do the job.',
+    'I check the alarms and the lamps, so nobody finds out the hard way.'] },
+];
+
+/* ------------------------------------------------- loose items (drops) */
+
+/**
+ * What a drops sweep can leave about the unit. `ok: true` marks kit that is where it
+ * should be: tagging it as loose costs XP. Wording is familiarisation only; the
+ * dropped-object rules that apply are the site's own.
+ */
+export const LOOSE = [
+  { id: 'l-spanner', name: 'Spanner left on the deck', shape: 'spanner',
+    risk: 'A hand tool lying loose at height can be kicked or knocked over the edge. Even a small tool can seriously injure someone below.',
+    fix: 'Tools at height are tethered, and go back in the tool bag when the task is done.' },
+  { id: 'l-hammer', name: 'Hammer with no tether', shape: 'hammer',
+    risk: 'A heavy tool with nothing holding it. One slip and it falls the full height of the unit.',
+    fix: 'Tether it to the user or to an anchor point, and keep a register of the tools taken up.' },
+  { id: 'l-bolts', name: 'Loose nuts and bolts', shape: 'bolts',
+    risk: 'Small parts roll, and they fit through grating and under a toe board.',
+    fix: 'Keep fasteners in a closed container, and count them in and out of the job.' },
+  { id: 'l-shackle', name: 'Shackle left behind', shape: 'shackle',
+    risk: 'Lifting gear left where it was last used. It is heavy, it is easy to kick, and nobody is looking after it.',
+    fix: 'Lifting gear goes back to its rack or store after the lift.' },
+  { id: 'l-torch', name: 'Torch put down and forgotten', shape: 'torch',
+    risk: 'A round object rolls with the movement of the unit until it finds a gap.',
+    fix: 'Personal items are tethered or kept in a closed pocket or pouch.' },
+  { id: 'l-radio', name: 'Radio resting on its own', shape: 'radio',
+    risk: 'A handheld left loose at height is a dropped object waiting for a knock.',
+    fix: 'Carry it in its holster with the lanyard attached.' },
+  { id: 'l-bottle', name: 'Water bottle', shape: 'bottle',
+    risk: 'It looks harmless, but from this height a full bottle hits hard. Personal items count too.',
+    fix: 'Leave them at deck level, or keep them in a closed bag.' },
+  { id: 'l-offcut', name: 'Pipe offcut', shape: 'offcut',
+    risk: 'Scrap left from a job. It rolls, and it is heavy enough to do real harm.',
+    fix: 'Clear scrap as you go: housekeeping is part of the task, not an extra.' },
+  { id: 'l-disc', name: 'Grinding disc', shape: 'disc',
+    risk: 'A thin, flat object slides through a gap that looks far too small for it.',
+    fix: 'Consumables stay in the tool bag or a closed box.' },
+  { id: 'l-clamp', name: 'Scaffold fitting', shape: 'clamp',
+    risk: 'A fitting left over from a temporary job. Nothing holds it where it is.',
+    fix: 'Temporary equipment is removed and accounted for when the job closes.' },
+  { id: 'l-tape', name: 'Tape measure', shape: 'tape',
+    risk: 'Small, dense and easy to forget on a ledge or a step.',
+    fix: 'Tether it, or keep it in a closed pouch.' },
+  { id: 'k-tethered', name: 'Spanner on a tether', shape: 'tethered', ok: true,
+    why: 'It is tied back to an anchor point by its lanyard. This is the control working.' },
+  { id: 'k-bag', name: 'Closed tool bag', shape: 'bag', ok: true,
+    why: 'The tools are inside and the bag is closed. Nothing here can roll or fall out.' },
+  { id: 'k-ext', name: 'Fire extinguisher in its bracket', shape: 'ext', ok: true,
+    why: 'It is fixed equipment, held in its bracket where it belongs.' },
+];
+
+/* ------------------------------------------------------------ side jobs */
+
+/** Open to every character once Day One is passed. They do not count towards the rank. */
+export const EXTRAS = [
+  { id: 'more-kit', title: 'More Kit', sub: 'Five more things worth knowing.', par: 480, extra: true, steps: [
+    tag('x-accumulator', 'Tag the accumulator unit', 'Bottles of stored pressure that close the well-control stack. On the main deck.'),
+    ask('x-accumulator', 'Go to the accumulator unit', 'Why does the unit keep fluid stored under pressure?',
+      ['So the stack can be closed at once, even if the pumps or the power fail', 'To save fuel', 'To keep the hoses warm'],
+      'Stored energy is what closes the stack when everything else has stopped.'),
+    tag('x-pump', 'Tag the fluid pump', 'It sends fluid from the tank into the well. On the main deck, near the tank.'),
+    hold('x-pump', 'Go to the fluid pump', 'Walk the pump and its lines', 'Pump and lines looked over.'),
+    tag('x-tong', 'Tag the power tong', 'It makes up and breaks out pipe connections. Up in the work basket.'),
+    ask('x-tong', 'Go to the power tong', 'The tong is about to make up a connection. Where are your hands?',
+      ['Clear of the tong, the pipe and the backup: nobody reaches in while it turns', 'On the tong body, to steady it', 'On the pipe, to feel it turn'],
+      'Rotating parts and pinch points are the hazards of a power tong.'),
+    tag('x-rotary', 'Tag the rotary table', 'It turns the workstring. Look at the moving head of the jack.'),
+    tag('x-gauge', 'Tag the weight indicator', 'The big dial the jack operator watches while pipe moves.'),
+    ask('x-gauge', 'Go to the weight indicator', 'Pipe is being pulled and the weight climbs well above what was expected. What now?',
+      ['Stop, and find out why before pulling any harder', 'Pull harder: it will come free', 'Ignore it: gauges drift'],
+      'A sudden change in weight is a warning. The limits are in the job programme.'),
+  ] },
+  { id: 'drops', kind: 'sweep', title: 'Drops Sweep', sub: 'Find what could fall before it does.', par: 300, extra: true, count: 8 },
+];

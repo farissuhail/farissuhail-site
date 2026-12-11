@@ -770,6 +770,7 @@ function sideFrame(dt, w, playing, still) {
   const wk = walk();
   if (!S.side) {
     if (S.siteDone || !wk?.state || !wk.stepTo || !wk.solid) return;
+    if (window.mtrWorld && !window.mtrWorld.placed) return;   // the crew world sets its own kit down first; this job takes room that is left
     if (!S.siteGen) S.siteGen = findSite();
     const t0 = performance.now(), budget = playing ? 3 : 7;
     let step;
@@ -783,7 +784,7 @@ function sideFrame(dt, w, playing, still) {
     dispatchEvent(new CustomEvent('mtr-sim-side', { detail: { stage: 'ready' } }));
   }
   const sd = S.side, t = S.u.uTime.value;
-  if (wk?.state && wk.solid && wk.solids === 0) sd.undo = wk.solid(sd.solids, SIDE.travel + SIDE.lift + 0.6);
+  if (wk?.state && wk.solid && sd.session !== wk.session) { sd.session = wk.session; sd.undo = wk.solid(sd.solids, SIDE.travel + SIDE.lift + 0.6); }
 
   if (sd.stage === 'lifting') {
     // Up, along the beam, down: the load is on the deck again before the job counts as done.
@@ -857,6 +858,8 @@ window.mtrSim = {
   // The side job: what stage it is at and what E would do now; use() does it.
   side() { const sd = S?.side; return on && sd ? { stage: sd.stage, prompt: sd.prompt } : null; },
   use: sideUse, sideSpots,
+  // For the crew world: give another layer's material the same wear and wet as the unit.
+  dress(mat) { patchMaterial(mat); return mat; },
   get state() {
     return {
       on, time: preset, label: PRESETS[preset].label, hand: !!S?.hand.visible, screen: S?.hand.userData.shown || '', work: S ? +S.work.toFixed(2) : 0, rain: !!S?.rain.visible, wear: WEAR.uSimWear.value, sea: !!S?.sea.parent,

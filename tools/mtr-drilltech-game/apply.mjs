@@ -42,6 +42,9 @@ export async function applyGame(target) {
   await cp(path.join(HERE, 'game.js'), file('game.js'));
   await cp(path.join(HERE, 'game-data.js'), file('game-data.js'));
   await cp(path.join(HERE, 'part-view.js'), file('part-view.js'));   // the 3D view on the card that follows a tag
+  // What the game adds to the unit while it is open (more kit, crew, loose items), and its soundtrack.
+  await cp(path.join(HERE, 'world.js'), file('world.js'));
+  await cp(path.join(HERE, 'music.js'), file('music.js'));
   // Key art for the player sign-in and pass pages, made from the game's own models:
   // the unit as a line drawing (gaming-bg.jpg). The three crew cut-outs (gaming-crew.webp) are no longer shown.
   // Both pages show the game's poster (gaming-poster.webp, made in the poster folder by web-poster.mjs).
