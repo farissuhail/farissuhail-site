@@ -13,6 +13,7 @@
 import { cp, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { checkMalay } from './check-ms.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -41,6 +42,15 @@ export async function applyGame(target) {
 
   await cp(path.join(HERE, 'game.js'), file('game.js'));
   await cp(path.join(HERE, 'game-data.js'), file('game-data.js'));
+  // The second game on the same engine: Intro to Oil & Gas (its content, and the figures its cards draw).
+  await cp(path.join(HERE, 'intro-data.js'), file('intro-data.js'));
+  await cp(path.join(HERE, 'figures.js'), file('figures.js'));
+  await cp(path.join(HERE, 'scenes3d.js'), file('scenes3d.js'));
+  // The course in Bahasa Melayu: its content and the interface text, fetched only when that language is picked.
+  const malay = await checkMalay();
+  if (malay.bad.length) throw new Error('The Bahasa Melayu files are out of step with the English ones (node tools/mtr-drilltech-game/check-ms.mjs):\n  ' + malay.bad.slice(0, 12).join('\n  '));
+  await cp(path.join(HERE, 'intro-data.ms.js'), file('intro-data.ms.js'));
+  await cp(path.join(HERE, 'ui.ms.js'), file('ui.ms.js'));
   await cp(path.join(HERE, 'part-view.js'), file('part-view.js'));   // the 3D view on the card that follows a tag
   // What the game adds to the unit while it is open (more kit, crew, loose items), and its soundtrack.
   await cp(path.join(HERE, 'world.js'), file('world.js'));

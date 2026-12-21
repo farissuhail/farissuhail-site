@@ -583,7 +583,7 @@ body.nocap-on .crew-hud :is(.walk-status,.walk-brief-open,.walk-prompt,.walk-key
 .nocap-fx::before,.nocap-fx::after{content:"";position:absolute;left:0;right:0;height:6vh;background:#020a0d;transition:height .5s cubic-bezier(.2,.8,.2,1)}
 .nocap-fx::before{top:0}.nocap-fx::after{bottom:0}
 .nocap[data-state="play"] .nocap-fx::before,.nocap[data-state="play"] .nocap-fx::after{height:0}
-.nocap:is([data-state="ask"],[data-state="card"],[data-state="pause"],[data-state="brief"],[data-state="result"]) .nocap-fx{background:#041217c7;backdrop-filter:blur(3px)}
+.nocap:is([data-state="ask"],[data-state="learn"],[data-state="record"],[data-state="card"],[data-state="pause"],[data-state="brief"],[data-state="result"]) .nocap-fx{background:#041217c7;backdrop-filter:blur(3px)}
 .nocap-view{position:relative;min-height:0;overflow:hidden;display:grid}
 
 /* ------------------------------------------------------------ title */
@@ -878,3 +878,178 @@ body.nocap-on .crew-hud :is(.walk-status,.walk-brief-open,.walk-prompt,.walk-key
 .nc-race p.bad{color:#ff9a8a}
 .nc-race p.win{color:#7ff0c4}
 .nc-race p b{letter-spacing:.08em}
+
+/* ---------------------------------------------- Intro to Oil & Gas (the course game) */
+.nocap[data-camp="intro"] .nc-logo{font-size:clamp(46px,8.6vw,132px)}
+.nc-course .nc-logo span:first-child{font-size:.6em;letter-spacing:-.02em;color:#2ad3ab;text-shadow:0 0 30px #2ad3ab66}
+.nocap .nc-bar .nc-more{width:auto;height:42px;margin-left:auto;padding:0 16px;font:700 12px/1 Poppins,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#2ad3ab}
+.nocap .nc-roster button.shut:not(.on){opacity:.5}
+.nc-can{margin:12px 0 0;font-size:10.5px;letter-spacing:.2em;font-weight:700;text-transform:uppercase;color:#86a3a8}
+.nc-can+.nc-does{margin-top:8px}
+.nc-shut{margin:16px 0 0;padding:12px 14px;border:1px dashed #ffffff3d;border-radius:6px;font-size:13.5px;line-height:1.4;color:#cfe5e9}
+.nocap[data-camp="intro"] .nc-brief h2,.nocap[data-camp="intro"] .nc-result h2,.nocap[data-camp="intro"] .nc-pause h2{font-size:clamp(28px,4vw,46px)}
+.nc-cover{margin:16px 0 0;font:700 10.5px/1 Poppins,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#86a3a8}
+.nc-goals{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.nc-goals li{padding:5px 10px;border-radius:99px;border:1px solid #2ad3ab55;background:#0f4a4044;font-size:12.5px;line-height:1.25;color:#cfe5e9}
+
+/* A briefing */
+.nc-card.nc-learn{width:min(760px,calc(100vw - 28px));border-left-color:#2ad3ab}
+.nc-card.nc-learn.has-fig{width:min(1040px,calc(100vw - 28px))}
+.nc-mentor{margin:10px 0 0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.nc-mentor b{font:700 11px/1 Poppins,sans-serif;letter-spacing:.16em;color:#06181e;background:#f4a03a;padding:5px 9px;border-radius:3px}
+.nc-mentor span{font-size:12.5px;color:#9bb4bb}
+.nc-card.nc-learn h2{font-size:clamp(22px,2.8vw,32px)}
+.nc-learn-body{margin-top:14px;display:grid;gap:16px 24px}
+.has-fig .nc-learn-body{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}
+.nc-points{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.nc-points li{position:relative;padding-left:20px;font-size:15px;line-height:1.45;color:#e3f1f2}
+.nc-points li::before{content:"";position:absolute;left:2px;top:.52em;width:8px;height:8px;background:#2ad3ab;transform:rotate(45deg)}
+.nc-short{margin:16px 0 0;padding:11px 14px;border-left:3px solid #f4a03a;background:#0b272f;font:600 15px/1.4 Poppins,sans-serif;color:#fff}
+.nc-short b{display:block;margin-bottom:4px;font-size:10px;letter-spacing:.24em;color:#f4a03a}
+
+/* Figures (figures.js) */
+.fig{margin:0}
+ol.fig{list-style:none;padding:0;display:grid;gap:6px}
+ol.fig li{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;border-radius:6px;background:#0b272f;border:1px solid #ffffff1a;font-size:13.5px;line-height:1.3;color:#e3f1f2}
+.fig i{display:block;width:22px;height:22px;border-radius:50%;background:#2ad3ab;color:#06181e;font:700 12px/22px Poppins,sans-serif;font-style:normal;text-align:center}
+.fig-seq li+li::before{content:"";position:absolute;left:20px;top:-7px;width:2px;height:7px;background:#2ad3ab}
+.fig-stack li{border-left:3px solid #f4a03a}
+.fig-stack i{border-radius:4px;background:#f4a03a}
+ol.fig li.hi{border-color:#f4a03a;background:#3a2a12;font-weight:700}
+.fig-cmp{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.35}
+.fig-cmp th{padding:8px 10px;text-align:left;font:700 11.5px/1.2 Poppins,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#06181e;background:#2ad3ab}
+.fig-cmp th+th{background:#f4a03a}
+.fig-cmp td{width:50%;padding:8px 10px;border-bottom:1px solid #ffffff1a;vertical-align:top;color:#dbeced}
+.fig-draw svg{display:block;width:100%;height:auto;border-radius:8px;border:1px solid #ffffff1f;fill:none;stroke:none}
+.fig-dots circle{fill:#06181e;stroke:#fff;stroke-width:2}
+.fig-dots text{fill:#fff;font:700 14px Poppins,sans-serif}
+.fig-dots .hi circle{fill:#f4a03a}
+.fig-dots .hi text{fill:#06181e}
+.fig-text text{fill:#e3f1f2;font:600 13px 'DM Sans',sans-serif}
+.fig-text .dim{fill:#9bb4bb;font-weight:500}
+.fig-text .warm{fill:#f4a03a;font-weight:700}
+.fig-text .cool{fill:#2ad3ab;font-weight:700}
+.fig-key{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px;font-size:12.5px;line-height:1.3;color:#cfe5e9}
+.fig-key li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:center}
+
+/* A check with a picture, steps to put in order, a sum */
+.nc-card.nc-ask.has-fig{width:min(980px,calc(100vw - 28px));display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1fr);gap:0 24px;align-content:start}
+.nc-ask.has-fig>*{grid-column:1/-1}
+.nc-ask.has-fig>.fig{grid-column:1;grid-row:3/span 3;margin-top:18px}
+.nc-ask.has-fig>.nc-options,.nc-ask.has-fig>.nc-why,.nc-ask.has-fig>.nc-meta,.nc-ask.has-fig>footer{grid-column:2}
+.nocap .nc-order .nc-options button{grid-template-columns:30px minmax(0,1fr) 26px}
+.nc-order .nc-options em{width:24px;height:24px;border-radius:50%;background:#38d6a0;color:#06181e;font:700 13px/24px Poppins,sans-serif;font-style:normal;text-align:center}
+.nc-order .nc-options em:empty{visibility:hidden}
+.nc-why.part{border-color:#c9a24a88;background:#3a2a1266}
+.nc-why .fig{margin-top:10px}
+.nc-meta.bad{color:#ff9c8f}
+.nc-calc{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.nc-calc input{flex:1 1 150px;min-width:0;max-width:260px;padding:12px 14px;min-height:54px;border-radius:8px;border:1px solid #ffffff3d;background:#041217;color:#fff;font:700 24px/1 ui-monospace,Consolas,monospace}
+.nc-calc input::placeholder{font:500 15px/1 'DM Sans',sans-serif;color:#7f9aa2}
+.nc-calc input:focus{outline:2px solid #f4a03a;outline-offset:1px}
+.nc-calc span{font:700 15px/1 Poppins,sans-serif;color:#9bb4bb}
+.nocap .nc-calc button{padding:0 22px;min-height:54px;border-radius:8px;border:1px solid #ffd27a;background:#f4a03a;color:#06181e;font:700 14px/1 Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.nocap .nc-calc button:hover{background:#ffc169}
+.nc-why .nc-work{font-family:ui-monospace,Consolas,monospace;font-size:13.5px}
+
+/* The course record */
+.nc-card.nc-record{width:min(980px,calc(100vw - 28px))}
+.nc-meter{margin-top:14px;height:8px;border-radius:99px;background:#ffffff1f;overflow:hidden}
+.nc-meter i{display:block;height:100%;background:#2ad3ab}
+.nc-record.whole .nc-meter i{background:#f4a03a}
+.nc-days{margin-top:16px;display:grid;gap:12px}
+.nc-days section{padding:12px 14px;border:1px solid #ffffff1c;border-radius:8px;background:#0b272f99}
+.nc-days section.ok{border-color:#38d6a066}
+.nc-days h3{margin:0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font:700 15px/1.3 Poppins,sans-serif}
+.nc-days h3 span{font-size:11px;letter-spacing:.2em;color:#f4a03a;text-transform:uppercase}
+.nc-days h3 em{margin-left:auto;font-style:normal;font-size:10.5px;letter-spacing:.1em;color:#9bbcc3}
+.nc-days section.ok h3 em{color:#7ff0c4}
+.nc-days ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.nc-days ol>li{padding:9px 11px;border-radius:6px;background:#06181e;border-left:3px solid #4d7078}
+.nc-days ol>li.part{border-left-color:#c9a24a}
+.nc-days ol>li.ok{border-left-color:#38d6a0}
+.nc-days ol>li div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:baseline}
+.nc-days ol>li div span{grid-column:1/-1;font-size:9.5px;letter-spacing:.16em;font-weight:700;color:#86a3a8}
+.nc-days ol>li div b{font-size:13.5px;line-height:1.25}
+.nc-days ol>li div em{font-style:normal;font-size:10.5px;font-weight:700;color:#9bbcc3;white-space:nowrap}
+.nc-days ol>li.ok div em{color:#7ff0c4}
+.nc-days ol ul{list-style:none;margin:7px 0 0;padding:0;display:grid;gap:3px}
+.nc-days ol ul li{position:relative;padding-left:18px;font-size:12px;line-height:1.35;color:#9bb4bb}
+.nc-days ol ul li::before{content:"";position:absolute;left:1px;top:.22em;width:10px;height:10px;box-sizing:border-box;border:1.5px solid #ffffff55;border-radius:2px}
+.nc-days ol>li.ok ul li{color:#dbeced}
+.nc-days ol>li.ok ul li::before{border-color:#38d6a0;background:#38d6a0}
+
+/* The job card shows a window of a long module */
+.nh-list li.more{font-size:11px;color:#6f8a90}
+.nh-list li.more::before{border:0;width:auto;height:auto;content:"\2026";line-height:.6}
+
+/* Home page card */
+.hub-nocap.hub-intro{border-color:#2ad3ab66;background:linear-gradient(105deg,#06181e 0%,#0c2f33 60%,#0f4a40 100%)}
+.hub-nocap.hub-intro h2{font-size:clamp(26px,3.9vw,52px)}
+
+@media(max-width:860px){
+  .has-fig .nc-learn-body{grid-template-columns:minmax(0,1fr)}
+  .nc-card.nc-ask.has-fig{display:block}
+  .nc-points li{font-size:14.5px}
+  .nc-calc input{font-size:20px}
+  .nocap .nc-bar .nc-more{padding:0 12px;font-size:11px;letter-spacing:.08em}
+  .nc-days ol{grid-template-columns:minmax(0,1fr)}
+}
+/* The day board: stills of the unit and its assemblies, and the day's diagrams. */
+.nc-roster,.nc-role,.nc-show{scrollbar-color:#ffffff3d transparent}
+.nc-show{grid-column:2;grid-row:2;align-self:start;justify-self:center;max-width:100%;min-width:0;display:flex;gap:10px;padding:6px 18px 12px;overflow-x:auto;scrollbar-width:thin}
+.nc-pic{flex:none;position:relative;width:clamp(124px,11.4vw,178px);aspect-ratio:4/3;border-radius:8px;overflow:hidden;border:1px solid #ffffff2b;background:radial-gradient(120% 95% at 50% 18%,#1b4a55,#06181e 72%);box-shadow:0 10px 26px #00000073;container-type:inline-size}
+.nc-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .4s}
+.nc-pic.ready img{opacity:1}
+.nc-pic.is-3d:not(.ready)::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#fff0 30%,#ffffff17 50%,#fff0 70%) 0 0/220% 100%;animation:nc-sheen 1.3s linear infinite}
+@keyframes nc-sheen{to{background-position:-220% 0}}
+.nc-pic .fig{position:absolute;inset:0;margin:0}
+.nc-pic .fig svg{width:100%;height:100%;border:0;border-radius:0}
+.nc-pic .fig-key{display:none}
+@container (max-width:250px){.nc-pic .fig-text{display:none}}
+.nc-cap{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:18px 8px 6px;font:600 11px/1.2 'DM Sans',sans-serif;color:#eaf4f3;background:linear-gradient(#04121700,#041217eb 58%);white-space:nowrap;overflow:hidden}
+.nc-cap i{flex:none;font:700 8.5px/1 Poppins,sans-serif;font-style:normal;letter-spacing:.12em;color:#06181e;background:#2ad3ab;border-radius:3px;padding:3px 4px 2px}
+.nc-pic.is-fig .nc-cap i{background:#f4a03a}
+.nc-cap b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:860px){
+  .nc-show{grid-column:1;grid-row:3;align-self:stretch;justify-self:stretch;align-items:center;padding:4px 14px 10px;scroll-snap-type:x proximity}
+  .nc-pic{width:auto;height:100%;max-height:330px;scroll-snap-align:center}
+  .nc-cap{font-size:12.5px;padding:22px 10px 8px}
+}
+@media(prefers-reduced-motion:reduce){.nc-pic.is-3d:not(.ready)::before{animation:none}.nc-pic img{transition:none}}
+/* Lesson pictures as stills of 3D models, with their numbers and labels drawn over. */
+.fig-stage{position:relative;border-radius:8px;overflow:hidden;border:1px solid #ffffff1f;background:radial-gradient(120% 95% at 50% 12%,#1c4d59,#06181e 78%)}
+.fig-stage img{display:block;width:100%;height:auto}
+.fig-3d .fig-stage svg{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}
+.fig-3d .fig-text text{paint-order:stroke;stroke:#041217e0;stroke-width:3.4px;stroke-linejoin:round}
+.nc-pic .fig-stage{position:absolute;inset:0;border:0;border-radius:0}
+/* The course in two languages: the choice sits above the start button. */
+.nc-lang{margin-top:26px;display:inline-flex;padding:3px;gap:3px;border:1px solid #ffffff2e;border-radius:9px;background:#06181eb0}
+.nocap .nc-lang button{padding:9px 16px;min-height:40px;border:0;border-radius:6px;background:none;font:600 13.5px/1 "DM Sans",sans-serif;letter-spacing:.02em;color:#b5cfd1}
+.nocap .nc-lang button:hover{color:#fff;background:#12333c}
+.nocap .nc-lang button.on{background:#2ad3ab;color:#06181e}
+.nc-lang+.nc-start{margin-top:18px}
+.nc-title .nc-lang{display:flex;width:max-content}
+/* The course's title page: the unit on its own on a dark stage, turning slowly (game.js, mountHero).
+   Three places for it: beside the words (wide screens), above them (hero-stack), behind them and dimmed (hero-dim). */
+.nc-course.hero-on{position:relative;isolation:isolate;overflow:hidden;min-height:min-content;background:radial-gradient(ellipse 62% 70% at 70% 52%,#14505a 0%,#0a2d37 38%,#051a21 70%,#030e13 100%)}
+.nc-course.hero-on>*{position:relative;z-index:2}
+.nc-course .nc-hero{position:absolute;inset:0;z-index:0;pointer-events:none;display:none}
+.nc-course.hero-on .nc-hero{display:block}
+/* a fine drawing-board grid behind the model, fading out to the edges */
+.nc-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(#7fe6d00f 1px,transparent 1px) 0 0/100% 44px,linear-gradient(90deg,#7fe6d00f 1px,transparent 1px) 0 0/44px 100%;-webkit-mask-image:radial-gradient(ellipse 58% 66% at 70% 52%,#000 0%,transparent 78%);mask-image:radial-gradient(ellipse 58% 66% at 70% 52%,#000 0%,transparent 78%)}
+/* the words stay readable where they come near the model */
+.nc-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#030e13f2 0%,#030e13cc 26%,#030e1300 58%),linear-gradient(0deg,#030e13b3 0%,#030e1300 22%)}
+.nc-hero .nc-part-canvas{inset:0 -6% 0 auto;width:72%;height:100%;cursor:default;transition:opacity .9s}
+.nc-course.hero-on:not(.hero-stack) .nc-tag{max-width:min(600px,43vw)}
+.nc-course.hero-stack{justify-content:flex-end;background:radial-gradient(ellipse 95% 44% at 50% calc(var(--hero-h,46%)*.52),#14505a 0%,#0a2d37 42%,#051a21 74%,#030e13 100%)}
+.hero-stack .nc-hero .nc-part-canvas{inset:1.5vh 0 auto 0;width:100%;height:var(--hero-h,46%)}
+.hero-stack .nc-hero::before{-webkit-mask-image:radial-gradient(ellipse 86% 42% at 50% calc(var(--hero-h,46%)*.52),#000 0%,transparent 80%);mask-image:radial-gradient(ellipse 86% 42% at 50% calc(var(--hero-h,46%)*.52),#000 0%,transparent 80%)}
+.hero-stack .nc-hero::after{background:linear-gradient(180deg,#030e1300 0,#030e1300 calc(var(--hero-h,46%) - 110px),#030e13e0 calc(var(--hero-h,46%) + 6px),#030e13f2 100%)}
+.nc-course.hero-dim{background:radial-gradient(ellipse 110% 46% at 50% 46%,#124751 0%,#0a2d37 44%,#051a21 76%,#030e13 100%)}
+.hero-dim .nc-hero .nc-part-canvas{inset:16% 0 auto 0;width:100%;height:62%}
+.hero-dim .nc-hero .nc-part-canvas.ready{opacity:.34}
+.hero-dim .nc-hero::before{-webkit-mask-image:radial-gradient(ellipse 100% 42% at 50% 46%,#000 0%,transparent 82%);mask-image:radial-gradient(ellipse 100% 42% at 50% 46%,#000 0%,transparent 82%)}
+.hero-dim .nc-hero::after{background:linear-gradient(180deg,#030e13b3 0%,#030e1359 40%,#030e1380 68%,#030e13f2 100%)}
+/* Bahasa Melayu: the result list's labels are longer words. */
+.nocap[data-lang="ms"] .nc-review li{grid-template-columns:66px minmax(0,1fr) auto}

@@ -64,6 +64,11 @@ function homePage() {
       <button type="button" data-nocap="1">PLAY</button>
     </section>
 
+    <section class="hub-nocap hub-intro" aria-label="Intro to Oil & Gas, the course game">
+      <div><span>NEW · FOR NEWBIES</span><h2>INTRO TO <b>OIL &amp; GAS</b></h2><p>Five days of an oil and gas induction, played on the hydraulic workover unit: where oil comes from, how a well lives and ends, every part of the unit, how a job is run, well pressure, the rules and the business. Briefings at the stations, then checks.</p></div>
+      <button type="button" data-nocap="intro">START</button>
+    </section>
+
     <section class="hub-block">
       <header><h2>Rigs and units</h2><p>Open a model in 3D. Orbit it, isolate a system, look inside an assembly or build it up part by part.</p></header>
       <div class="hub-rigs">${rigs}</div>
@@ -247,7 +252,7 @@ function onClick(e) {
   else if (d.benchId) openModel(d.benchModel, () => { explorer.selectComponent(d.benchId); window.mtrBench?.open(d.benchId); });
   else if (d.missionsModel) openModel(d.missionsModel, () => window.mtrMissions?.open());
   else if (d.sheets) window.mtrSheets?.open(d.sheets);
-  else if (d.nocap) window.mtrGame?.open();
+  else if (d.nocap) window.mtrGame?.open(d.nocap === 'intro' ? 'intro' : 'crew');
 }
 
 function fromAddress() {

@@ -12,14 +12,19 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const USERS_FILE = path.join(HERE, 'users.json');
 export const PAY_FILE = path.join(HERE, 'pay.json');
-const PAY_DEFAULT = { label: '1-month pass', price: 'RM188', days: 30, url: '' };
+const PAY_INTRO = { label: 'Lifetime pass', price: 'RM150', days: 0, url: '' };
+const PAY_DEFAULT = { label: '1-month pass', price: 'RM188', days: 30, url: '', intro: PAY_INTRO };
 
-/** The paid pass: its name, price, length in days and the payment page its button opens. */
+/**
+ * The paid passes: name, price, length in days (0: it does not run out) and the payment page
+ * the button opens. The top level is HWU x GAMING; "intro" is Intro to Oil & Gas.
+ */
 export async function readPay() {
   try {
-    return { ...PAY_DEFAULT, ...JSON.parse(await readFile(PAY_FILE, 'utf8')) };
+    const saved = JSON.parse(await readFile(PAY_FILE, 'utf8'));
+    return { ...PAY_DEFAULT, ...saved, intro: { ...PAY_INTRO, ...(saved.intro || {}) } };
   } catch (error) {
-    if (error.code === 'ENOENT') return { ...PAY_DEFAULT };
+    if (error.code === 'ENOENT') return { ...PAY_DEFAULT, intro: { ...PAY_INTRO } };
     throw error;
   }
 }
@@ -36,8 +41,9 @@ export async function readUsers() {
 
 /** Writes the public account list (username, salt, iterations, hash). */
 export async function writeAccessList(target) {
-  // Where set: x = the time the account ends, p = its plan ("game" opens HWU x GAMING only).
-  const users = (await readUsers()).map(({ u, s, n, h, x, p }) => ({ u, s, n, h, ...(x ? { x } : {}), ...(p ? { p } : {}) }));
+  // Where set: x = the time the account ends, p = its plan or plans ("game" opens HWU x GAMING only,
+  // "intro" opens Intro to Oil & Gas only), k = the plans that were bought for life and outlast x.
+  const users = (await readUsers()).map(({ u, s, n, h, x, p, k }) => ({ u, s, n, h, ...(x ? { x } : {}), ...(p ? { p } : {}), ...(k ? { k } : {}) }));
   const pay = await readPay();
   await writeFile(path.join(target, 'access.js'), `window.MTR_ACCESS=${JSON.stringify(users)};\nwindow.MTR_PAY=${JSON.stringify(pay)};\n`);
   return users.length;

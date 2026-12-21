@@ -14,6 +14,8 @@
  *   const view = createPartView(kit)     null when the device gives no second 3D context
  *   view.canvas                          put it in the page; it sizes itself to its box
  *   view.show(id) / view.frame(dt)       the assembly to show; call frame every frame it is on screen
+ *   view.show([id, ...], { lines })      several assemblies as one (the whole unit); lines: false leaves the edges out
+ *   view.shot(w, h, { yaw, tilt, zoom }) one still of what is shown, as an image address, without the canvas being on the page
  *   view.mode('shaded' | 'lines')
  *   view.dispose()
  */
@@ -57,16 +59,18 @@ export function createPartView(kit) {
     canvas.classList.remove('ready');
   }
 
-  function show(id) {
+  function show(id, { lines = true } = {}) {
     clear();
-    const part = kit.parts.get(id);
-    if (!part) return false;
-    part.updateWorldMatrix(true, true);
-    const copy = part.clone(true);
-    part.matrixWorld.decompose(copy.position, copy.quaternion, copy.scale);
-    copy.matrixAutoUpdate = true;
+    const parts = (Array.isArray(id) ? id : [id]).map((i) => kit.parts.get(i)).filter(Boolean);
+    if (!parts.length) return false;
     const holder = new T.Group();
-    holder.add(copy);
+    for (const part of parts) {
+      part.updateWorldMatrix(true, true);
+      const copy = part.clone(true);
+      part.matrixWorld.decompose(copy.position, copy.quaternion, copy.scale);
+      copy.matrixAutoUpdate = true;
+      holder.add(copy);
+    }
     pivot.rotation.set(0, 0, 0);
     pivot.add(holder);
     pivot.updateMatrixWorld(true);   // measured and outlined square to the table, whatever way it was last turned
@@ -88,7 +92,7 @@ export function createPartView(kit) {
       }
       return c;
     };
-    copy.traverse((o) => {
+    holder.traverse((o) => {
       if (!o.isMesh) return;
       o.material = Array.isArray(o.material) ? o.material.map(own) : own(o.material);
       o.userData.pvMat = o.material;
@@ -107,7 +111,7 @@ export function createPartView(kit) {
     // Edge lines, drawn once for the whole assembly.
     const cache = new Map(), pos = [], m4 = new T.Matrix4(), v = new T.Vector3();
     for (const o of V.meshes) {
-      if (!o.visible || pos.length / 6 > MAX_SEGMENTS) continue;
+      if (!lines || !o.visible || pos.length / 6 > MAX_SEGMENTS) continue;
       let e = cache.get(o.geometry);
       if (!e) { const g = new T.EdgesGeometry(o.geometry, EDGE_ANGLE); e = g.attributes.position.array; g.dispose(); cache.set(o.geometry, e); }
       const n = o.isInstancedMesh ? o.count : 1;
@@ -171,21 +175,37 @@ export function createPartView(kit) {
     return true;
   }
 
+  function place(yaw, tilt, zoom) {
+    pivot.rotation.y = yaw;
+    // Far enough to hold it at any turn: its width across the table, and its height seen from this tilt.
+    const half = T.MathUtils.degToRad(FOV / 2), wide = Math.tan(half) * camera.aspect;
+    const tall = V.up * Math.cos(tilt) + V.across * Math.abs(Math.sin(tilt));
+    const d = (Math.max(V.across / wide, tall / Math.tan(half)) * 1.16 + V.across * 0.5) * zoom;
+    camera.position.set(0, Math.sin(tilt) * d, Math.cos(tilt) * d);
+    camera.near = Math.max(0.05, d - V.r * 1.6); camera.far = d + V.r * 3 + 60;
+    camera.updateProjectionMatrix();
+    camera.lookAt(0, 0, 0);
+  }
+
   function frame(dt = 0) {
     if (!V.id || !V.ready || !resize()) return;
     V.idle += dt;
     if (!V.drag && V.idle > 1.6 && !still()) V.yaw += dt * 0.4;
-    pivot.rotation.y = V.yaw;
-    // Far enough to hold it at any turn: its width across the table, and its height seen from this tilt.
-    const half = T.MathUtils.degToRad(FOV / 2), wide = Math.tan(half) * camera.aspect;
-    const tall = V.up * Math.cos(V.tilt) + V.across * Math.abs(Math.sin(V.tilt));
-    const d = (Math.max(V.across / wide, tall / Math.tan(half)) * 1.16 + V.across * 0.5) * V.zoom;
-    camera.position.set(0, Math.sin(V.tilt) * d, Math.cos(V.tilt) * d);
-    camera.near = Math.max(0.05, d - V.r * 1.6); camera.far = d + V.r * 3 + 60;
-    camera.updateProjectionMatrix();
-    camera.lookAt(0, 0, 0);
+    place(V.yaw, V.tilt, V.zoom);
     renderer.render(scene, camera);
     V.frames += 1;
+  }
+
+  /** One still of what is shown. The canvas need not be on the page; the next live frame sizes itself again. */
+  function shot(w, h, { yaw = -0.65, tilt = 0.36, zoom = 1 } = {}) {
+    if (!V.id) return '';
+    renderer.setPixelRatio(1);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    V.w = 0; V.h = 0;
+    place(yaw, tilt, zoom);
+    renderer.render(scene, camera);
+    try { return canvas.toDataURL('image/webp', 0.88); } catch { return ''; }
   }
 
   // Drag to turn and tilt; wheel or pinch to come closer.
@@ -216,8 +236,8 @@ export function createPartView(kit) {
   canvas.addEventListener('dblclick', () => { Object.assign(V, { yaw: -0.65, tilt: 0.36, zoom: 1, idle: 9 }); });
 
   return {
-    canvas, show, frame, mode,
-    turn(yaw, tilt = V.tilt) { V.yaw = yaw; V.tilt = tilt; V.idle = 0; },
+    canvas, show, frame, mode, shot,
+    turn(yaw, tilt = V.tilt, zoom = V.zoom) { V.yaw = yaw; V.tilt = tilt; V.zoom = zoom; V.idle = 0; },
     dispose() {
       clear();
       renderer.dispose();
