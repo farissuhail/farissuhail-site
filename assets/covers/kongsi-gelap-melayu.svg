@@ -1,0 +1,87 @@
+<!-- kongsi-gelap-melayu · magenta -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img">
+  <title>Cover — Kongsi Gelap Melayu by Mahani Musa</title>
+
+  <defs>
+    <linearGradient id="magenta-bg" gradientUnits="userSpaceOnUse" x1="180" y1="-48" x2="420" y2="848">
+      <stop offset="0" stop-color="#33122a"/>
+      <stop offset="0.55" stop-color="#200b1a"/>
+      <stop offset="1" stop-color="#140710"/>
+    </linearGradient>
+
+    <radialGradient id="magenta-glow" gradientUnits="userSpaceOnUse" cx="300" cy="40" r="440">
+      <stop offset="0" stop-color="#d1479e" stop-opacity="0.11"/>
+      <stop offset="1" stop-color="#d1479e" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="magenta-glow-corner" gradientUnits="userSpaceOnUse" cx="560" cy="780" r="400">
+      <stop offset="0" stop-color="#ef8ec4" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#ef8ec4" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="magenta-scrim" gradientUnits="userSpaceOnUse" x1="300" y1="560" x2="300" y2="800">
+      <stop offset="0" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.22"/>
+    </linearGradient>
+
+    <radialGradient id="magenta-halo">
+      <stop offset="0" stop-color="#d1479e" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#d1479e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- GROUND -->
+  <rect x="0" y="0" width="600" height="800" fill="url(#magenta-bg)"/>
+  <circle cx="300" cy="40" r="440" fill="url(#magenta-glow)"/>
+  <circle cx="560" cy="780" r="400" fill="url(#magenta-glow-corner)"/>
+  <rect x="0" y="560" width="600" height="240" fill="url(#magenta-scrim)"/>
+
+  <!-- PLINTH · painted before the frame so the frame and brackets pass over the band -->
+  <rect x="0" y="742" width="600" height="58" fill="#d1479e" opacity="0.10"/>
+  <line x1="110" y1="756" x2="490" y2="756" stroke="#d1479e" stroke-width="4" opacity="0.7"/>
+
+  <!-- FRAME · hex + stroke-opacity (not rgba) so strict SVG rasterisers keep it -->
+  <rect x="26" y="26" width="548" height="748" rx="30" fill="none" stroke="#d1479e" stroke-opacity="0.5" stroke-width="4"/>
+  <g fill="none" stroke="#d1479e" stroke-width="6" stroke-linecap="square">
+    <path d="M 26 100 L 26 56 A 30 30 0 0 1 56 26 L 100 26"/>
+    <path d="M 500 26 L 544 26 A 30 30 0 0 1 574 56 L 574 100"/>
+    <path d="M 574 700 L 574 744 A 30 30 0 0 1 544 774 L 500 774"/>
+    <path d="M 100 774 L 56 774 A 30 30 0 0 1 26 744 L 26 700"/>
+  </g>
+
+  <!-- GLYPH · TWO PENNANTS on crossed staffs, inside the 240x150 glyph box x180-420 / y183-333.
+       The staffs cross at (300,285). One pennant is solid, the other is an outline: the same
+       form in two states, which is the book's subject (two flags, one community). Nothing
+       under stroke-width 6, so it survives the reduction to a 150px card. -->
+  <ellipse cx="300" cy="258" rx="150" ry="110" fill="url(#magenta-halo)"/>
+  <g stroke="#d1479e" stroke-width="6" stroke-linecap="round" fill="none">
+    <line x1="240" y1="333" x2="345" y2="183"/>
+    <line x1="360" y1="333" x2="255" y2="183"/>
+  </g>
+  <path d="M 345 183 L 420 213 L 324 213 Z" fill="#ef8ec4"/>
+  <path d="M 255 183 L 180 213 L 276 213 Z" fill="none" stroke="#ef8ec4" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- TYPE · three sizes: 92 / 32 / 30, same contract as the sibling covers.
+       The two italic lines bracket the roman word so the title reads whole:
+       "Kongsi Gelap / Melayu / di negeri-negeri utara". -->
+  <text x="300.75" y="412" text-anchor="middle"
+        font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Times New Roman', serif"
+        font-style="italic" font-weight="500" font-size="30" letter-spacing="1.5"
+        fill="#e2bdd3" opacity="0.95">Kongsi Gelap</text>
+
+  <text x="300.25" y="512" text-anchor="middle"
+        font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Times New Roman', serif"
+        font-weight="700" font-size="92" letter-spacing="0.5" fill="#ffffff">Melayu</text>
+
+  <text x="300.75" y="562" text-anchor="middle"
+        font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Times New Roman', serif"
+        font-style="italic" font-weight="500" font-size="30" letter-spacing="1.5"
+        fill="#e2bdd3" opacity="0.95">di negeri-negeri utara</text>
+
+  <line x1="255" y1="596" x2="345" y2="596" stroke="#d1479e" stroke-width="5" opacity="0.9"/>
+
+  <text x="302.25" y="654" text-anchor="middle"
+        font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'Courier New', monospace"
+        font-weight="700" font-size="32" letter-spacing="4.5"
+        fill="#f7bede">MAHANI MUSA</text>
+</svg>
